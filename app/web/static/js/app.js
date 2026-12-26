@@ -2,6 +2,7 @@ import { keepLive } from './live.js';
 import { setUpMove } from './move.js';
 import { setUpOutbox, setUpTicketForm } from './outbox.js';
 import { setUpPhoto } from './photo.js';
+import { setUpPhrases } from './phrases.js';
 import { setUpGate } from './gate.js';
 import { setUpVoice } from './voice.js';
 
@@ -52,6 +53,8 @@ if (waiting) setTimeout(() => location.reload(), Number(waiting.dataset.reload))
 
 const ticket = document.querySelector('#ticket-form[data-api]');
 if (ticket) setUpTicketForm(ticket);
+const phrases = document.querySelector('#phrases');
+if (phrases) setUpPhrases(phrases, document.querySelector('#details'));
 setUpOutbox();
 setUpVoice();
 

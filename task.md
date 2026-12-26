@@ -86,6 +86,12 @@ Status: [ ] todo  [~] doing  [x] done. Priority: P0 blocks launch.
   - [ ] Before a real company uses it: measure at one gate how often a face is wrong or not recognised, and set the limits
   - [ ] Before launch: approved consent text for faces; the notice in the app is a draft
   - [ ] Before launch: trade experts check the skill questions; they are marked UNVERIFIED
+- [x] M10 easier and friendlier screens (27 Dec 2026)
+  - Menu on every page: a bar at the bottom on a phone, a sidebar on a computer; every entry has a picture and a colour
+  - Home shows first what matters: the worker's shift and "Raise a problem"; for staff the numbers, what is waiting, and attendance by day
+  - Raising a problem in two steps: pick a picture, tap ready Hindi or English sentences, send. Read aloud; no typing needed; Hindi / English switch at the top of every page
+  - Checked in a browser: about 50 pages at 360 px and 1280 px for width, WCAG AA text contrast and 48 px buttons
+  - [ ] Watch five workers raise a problem on their own phones, and change what they stumble over
 - [ ] M8 security review, restore test, load test, pilot (500 workers, 5 industries, 5 PGs), then expand by area
   - [x] Security review: every route tried without login, without page token, with other people's ids and with hostile input, for all roles; no known weakness in the packages used
   - [x] Restore test: 49 tables, 20,040 rows, all the same after the restore (development data; full size not tried)

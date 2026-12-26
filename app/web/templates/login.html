@@ -1,14 +1,19 @@
 {% extends 'base.html' %}
 {% from '_forms.html' import field, problem %}
+{% from '_icons.html' import icon %}
 {% block title %}{{ t('login.title') }} · {{ t('app.name') }}{% endblock %}
 {% block main %}
-<form class="narrow stack" method="post" action="/login">
+<div class="door">
+<section class="welcome"><p class="big-line">{{ t('login.hero') }}</p>
+<svg class="bridge" viewBox="0 0 400 120" aria-hidden="true"><path d="M0 92h400"/><path d="M60 92C60 30 130 14 200 14s140 16 140 78"/><path d="M95 92V46M130 92V28M165 92V18M200 92V14M235 92V18M270 92V28M305 92V46"/></svg>
+<ul><li>{{ icon('calendar') }}{{ t('login.see_days') }}</li><li>{{ icon('WAGES') }}{{ t('login.see_pay') }}</li><li>{{ icon('raise') }}{{ t('login.see_help') }}</li></ul></section>
+<form class="stack panel" method="post" action="/login">
   <h1>{{ t('login.title') }}</h1>
   {{ problem(t, error) }}{{ field(csrf) }}
   <label for="phone">{{ t('login.phone') }}</label>
-  <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16" required autofocus value="{{ phone }}">
-  <button class="primary">{{ t('login.send') }}</button>
-  <p class="hint">{{ t('login.free') }}</p>
+  <input id="phone" class="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16" required autofocus value="{{ phone }}">
+  <button class="primary big">{{ t('login.send') }}</button>
+  <p class="safe">{{ icon('shield') }}<span>{{ t('login.free') }}</span></p>
   {% if sample %}<p><a class="back" href="/dev/sms">{{ t('dev.demo') }}</a></p>{% endif %}
-</form>
+</form></div>
 {% endblock %}

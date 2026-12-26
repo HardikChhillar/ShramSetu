@@ -10,4 +10,27 @@
 <symbol id="ROOM" viewBox="0 0 24 24"><path d="M3 5v15M3 16h18v4M21 16v-3a3 3 0 00-3-3h-8v6M6.500 11v.1"/></symbol>
 <symbol id="WATER" viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z"/></symbol>
 <symbol id="raise" viewBox="0 0 24 24"><path d="M4 10v4h4l8 5V5l-8 5zM19 9a4 4 0 010 6"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v11h14V10"/></symbol>
+<symbol id="calendar" viewBox="0 0 24 24"><path d="M4 6h16v15H4zM4 11h16M8 3v5M16 3v5M9 16l2 2 4-4"/></symbol>
+<symbol id="person" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3-6 8-6s8 2 8 6"/></symbol>
+<symbol id="people" viewBox="0 0 24 24"><path d="M9 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM2 20c0-4 3-6 7-6s7 2 7 6M16 4.500a3.500 3.500 0 010 6.500M18 14.500c2.500.8 4 2.500 4 5.500"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M6 4h12v17H6zM9 2h6v4H9zM9 14l2 2 4-4"/></symbol>
+<symbol id="gate" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 10v.1M15 10v.1M9 15c2 1.500 4 1.500 6 0"/></symbol>
+<symbol id="tool" viewBox="0 0 24 24"><path d="M14 6a4 4 0 015-3l-2.500 3 1.500 1.500 3-2.500a4 4 0 01-5 5L7 19a2 2 0 01-3-3l9-9"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3 8-8 10-5-2-8-5-8-10V6zM8.500 12l2.500 2.500 4.500-5"/></symbol>
+<symbol id="gift" viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-5 0-5-4-3-4s3 4 3 4c0 0 1-4 3-4s2 4-3 4"/></symbol>
+<symbol id="paper" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></symbol>
+<symbol id="bank" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6zM5 10v8M10 10v8M14 10v8M19 10v8M3 21h18"/></symbol>
+<symbol id="scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/></symbol>
+<symbol id="swap" viewBox="0 0 24 24"><path d="M4 8h14l-4-4M20 16H6l4 4"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v5h16v-5"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21c5-6 7-9 7-12a7 7 0 00-14 0c0 3 2 6 7 12zM12 11.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5z"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 100-8 4 4 0 000 8z"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2z"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></symbol>
 </svg>

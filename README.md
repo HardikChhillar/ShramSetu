@@ -94,6 +94,13 @@ column is removed and reported, and the uploaded file is deleted once it has bee
 - A night shift belongs to the date it starts. One worker has one entry a day.
 - Days can be entered up to 62 days back. HR or our staff set up shifts under **Attendance**.
 
+## Screens
+
+- The menu of each role is in `app/web/nav.py`; pictures are in `app/web/static/icons.svg`, colours in `tokens.css`.
+- The ready sentences for a problem are the texts `say.CATEGORY.1` to `.4` in `app/locales/`. The ticket keeps them in the
+  language the worker used.
+- After changing a file in `app/web/static`, raise the number of `CACHE` in `static/js/sw.js`.
+
 ## Attendance at the gate
 
 - Each company chooses under **Attendance at the gate** (`/gates`): by hand, by face, by fingerprint, or face and

@@ -19,7 +19,7 @@ from app.core.permissions import Actor
 from app.modules.auth.models import Area, User, UserArea
 from app.modules.industries.models import Industry
 from app.modules.tickets import repository, service
-from app.modules.tickets.models import ALL_CATEGORIES, EVENTS, Ticket, TicketEvent
+from app.modules.tickets.models import ALL_CATEGORIES, CATEGORIES, EVENTS, Ticket, TicketEvent
 from app.modules.workers.models import Worker
 from tests.conftest import MemorySms
 from tests.helpers import PHONES, csrf, jpeg, login, post
@@ -382,5 +382,24 @@ def test_every_choice_has_a_name_and_a_picture() -> None:
     icons = Path("app/web/static/icons.svg").read_text()
     for category in ALL_CATEGORIES:
         assert f"cat.{category}" in names and f'id="{category}"' in icons
+        assert all(f"say.{category}.{n}" in names for n in range(1, 5))
     for event in EVENTS:
         assert f"ev.{event}" in names
+
+
+def test_a_worker_picks_a_problem_and_taps_a_sentence(worker: TestClient) -> None:
+    worker.get("/lang/hi")
+    start = worker.get("/tickets/new").text
+    for kind, choices in CATEGORIES.items():
+        for category in choices:
+            url = f"/tickets/new?kind={kind}&category={category}"
+            assert url.replace("&", "&amp;") in start
+            page = worker.get(url).text
+            assert f'name="category" value="{category}"' in page and "say." not in page
+            assert ("tel:112" in page) == (category in ("SAFETY", "HARASSMENT"))
+    assert "वेतन नहीं मिला" in worker.get("/tickets/new?kind=WORK&category=WAGES").text
+    worker.get("/lang/en")
+    assert "I have not been paid" in worker.get("/tickets/new?kind=WORK&category=WAGES").text
+    # An unknown or misplaced choice goes back to the first step.
+    for wrong in ("kind=WORK&category=ROOM", "kind=X&category=WAGES", "kind=WORK"):
+        assert 'id="ticket-form"' not in worker.get(f"/tickets/new?{wrong}").text

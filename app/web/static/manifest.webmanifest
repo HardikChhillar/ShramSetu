@@ -1,1 +1,1 @@
-{"name": "ShramSetu", "short_name": "ShramSetu", "start_url": "/", "display": "standalone", "background_color": "#eef2f1", "theme_color": "#17494d", "icons": [{"src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml"}]}
+{"name": "ShramSetu", "short_name": "ShramSetu", "start_url": "/", "display": "standalone", "background_color": "#f3f7f6", "theme_color": "#0a4f49", "icons": [{"src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml"}]}

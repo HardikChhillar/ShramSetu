@@ -2,16 +2,17 @@
 {% from '_forms.html' import field, problem %}
 {% set mood = {'RESOLVED': 'ON_SITE', 'OPEN': 'LATE'} %}
 {% set staff = actor.role in ['admin', 'area_manager'] %}
+{% from '_icons.html' import icon, badge, hues %}
 {% block title %}{{ t('home.tickets') }} · {{ t('app.name') }}{% endblock %}
 {% block main %}
-<div class="heading"><h1>{{ t('home.tickets') }}</h1>{% if actor.role == 'worker' %}<a class="button primary" href="/tickets/new">{{ t('home.raise') }}</a>{% endif %}</div>
+<div class="heading"><h1>{{ t('home.tickets') }}</h1>{% if actor.role == 'worker' %}<a class="button call" href="/tickets/new">{{ icon('plus') }}{{ t('home.raise') }}</a>{% endif %}</div>
 {% if sent %}<p class="box" role="status">{{ t('ticket.sent') }}</p>{% endif %}
 {% if actor.role != 'worker' %}<form class="search" method="get">
   <div><label for="status">{{ t('worker.status') }}</label><select id="status" name="status"><option value="">{{ t('ticket.unfinished') }}</option>{% for s in statuses %}<option value="{{ s }}"{% if s == chosen %} selected{% endif %}>{{ t('st.' ~ s) }}</option>{% endfor %}</select></div>
   <div><label for="category">{{ t('ticket.category') }}</label><select id="category" name="category"><option value="">{{ t('worker.all') }}</option>{% for c in categories %}<option value="{{ c }}"{% if c == category %} selected{% endif %}>{{ t('cat.' ~ c) }}</option>{% endfor %}</select></div>
   <button>{{ t('users.find') }}</button></form>{% endif %}
 {% if not tickets %}<p class="empty">{{ t('ticket.none') }}</p>{% else %}
-<ul class="list">{% for k in tickets %}<li><a class="split" href="/tickets/{{ k.id }}"><div><b>{{ t('cat.' ~ k.category) }}</b>{% if k.details %}<p class="short">{{ k.details }}</p>{% endif %}<p>{% if staff %}{{ people[k.worker_id].full_name }} · {% endif %}#{{ k.id }} · {{ k.created_at | stamp }}</p></div>
+<ul class="list">{% for k in tickets %}<li><a class="split" href="/tickets/{{ k.id }}">{{ badge(k.category, hues[k.category]) }}<div class="grow"><b>{{ t('cat.' ~ k.category) }}</b>{% if k.details %}<p class="short">{{ k.details }}</p>{% endif %}<p>{% if staff %}{{ people[k.worker_id].full_name }} · {% endif %}#{{ k.id }} · {{ k.created_at | stamp }}</p></div>
 <div class="marks">{% if k.status in unfinished and k.due_at < now and actor.role != 'worker' %}<span class="chip" data-status="ABSENT">{{ t('ticket.overdue') }}</span>{% endif %}{% if staff and k.private %}<span class="chip" data-status="LATE">{{ t('ticket.private') }}</span>{% endif %}<span class="chip" data-status="{{ mood.get(k.status) }}">{{ t('st.' ~ k.status) }}</span></div></a></li>{% endfor %}</ul>{% endif %}
 <p class="pages">{% if page > 1 %}<a class="back" href="?{{ {'status': chosen, 'category': category, 'page': page - 1} | urlencode }}">← {{ t('page.previous') }}</a>{% endif %}{% if more %}<a class="back" href="?{{ {'status': chosen, 'category': category, 'page': page + 1} | urlencode }}">{{ t('page.next') }} →</a>{% endif %}</p>
 {% endblock %}

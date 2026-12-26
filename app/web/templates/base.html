@@ -1,9 +1,10 @@
+{% from '_icons.html' import icon, badge, languages %}
 <!doctype html>
 <html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17494d">
+  <meta name="theme-color" content="#0a4f49">
   <title>{% block title %}{{ t('app.name') }}{% endblock %}</title>
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
@@ -13,14 +14,23 @@
   <meta name="csrf" content="{{ csrf }}">
   <script type="module" src="/static/js/app.js"></script>
 </head>
-<body>
+{% set shell %}{% block shell %}{% if menu %}yes{% endif %}{% endblock %}{% endset %}
+<body{% if shell %} class="shell"{% endif %}>
+  <a class="skip" href="#main">{{ t('nav.skip') }}</a>
   <header class="top">
-    <a class="brand" href="/">{{ t('app.name') }}</a>
-    {% set other = 'hi' if lang == 'en' else 'en' %}
-    <a class="lang" lang="{{ other }}" href="/lang/{{ other }}?next={{ (request.url.path ~ ('?' ~ request.url.query if request.url.query else '')) | urlencode }}">{{ t('lang.switch') }}</a>
-    {% if actor %}<form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="plain">{{ t('nav.logout') }}</button></form>{% endif %}
+    <a class="brand" href="/"><img src="/static/icon.svg" alt="" width="32" height="32">{{ t('app.name') }}</a>
+    {{ languages(t, lang, request) }}
+    {% if actor %}<form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="plain" aria-label="{{ t('nav.logout') }}">{{ icon('exit') }}<span>{{ t('nav.logout') }}</span></button></form>{% endif %}
   </header>
+  {% if shell %}<nav class="side" aria-label="{{ t('tab.more') }}">
+    <a href="/"{% if request.url.path == '/' %} aria-current="page"{% endif %}>{{ icon('home') }}{{ t('tab.home') }}</a>
+    {% if actor.role in ('admin', 'area_manager', 'hr', 'payroll') %}<a href="/overview"{% if request.url.path == '/overview' %} aria-current="page"{% endif %}>{{ icon('chart') }}{{ t('over.title') }}</a>{% endif %}
+    {% for group, links in menu %}{% if group %}<b>{{ t('home.group_' ~ group) }}</b>{% endif %}{% for l in links %}<a href="{{ l.url }}"{% if l.url == here %} aria-current="page"{% endif %}>{{ icon(l.icon) }}{{ t('home.' ~ l.key) }}</a>{% endfor %}{% endfor %}
+  </nav>{% endif %}
+  <div class="page">
   <div class="outbox" id="outbox" role="status" hidden data-waiting="{{ t('outbox.waiting') }}" data-sent="{{ t('outbox.sent') }}" data-problem="{{ t('outbox.problem') }}" data-open="{{ t('outbox.open') }}" data-logout="{{ t('outbox.logout') }}"></div>
-  <main>{% block main %}{% endblock %}</main>
+  <main id="main">{% block main %}{% endblock %}</main>
+  </div>
+  {% if shell %}<nav class="tabbar" aria-label="{{ t('nav.main') }}">{% for tab in tabs %}<a class="tab-{{ tab.key }}" href="{{ tab.url }}"{% if tab.url == here_tab %} aria-current="page"{% endif %}><span>{{ icon(tab.icon) }}</span>{{ t('tab.' ~ tab.key) }}</a>{% endfor %}</nav>{% endif %}
 </body>
 </html>

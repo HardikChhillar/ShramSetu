@@ -1,0 +1,4 @@
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{{ name }}"/></svg>{% endmacro %}
+{% macro badge(name, hue='teal') %}<span class="badge hue-{{ hue }}">{{ icon(name) }}</span>{% endmacro %}
+{% set hues = {'WAGES': 'green', 'ATTENDANCE': 'blue', 'WORKPLACE': 'amber', 'SAFETY': 'rose', 'HARASSMENT': 'violet', 'OTHER': 'teal', 'ROOM': 'violet', 'WATER': 'blue', 'WORK': 'amber', 'STAY': 'violet'} %}
+{% macro languages(t, lang, request) %}{% set back = (request.url.path ~ ('?' ~ request.url.query if request.url.query else '')) | urlencode %}<nav class="langs" aria-label="भाषा / Language">{% for code, name in [('hi', 'हिन्दी'), ('en', 'English')] %}<a lang="{{ code }}" href="/lang/{{ code }}?next={{ back }}"{% if code == lang %} aria-current="true"{% endif %}>{{ name }}</a>{% endfor %}</nav>{% endmacro %}

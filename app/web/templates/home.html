@@ -1,20 +1,32 @@
 {% extends 'base.html' %}
-{% from '_figures.html' import figures %}
+{% from '_icons.html' import icon, badge %}
+{% from '_figures.html' import figures, columns %}
+{% macro tile(l, count) %}<a href="{{ l.url }}">{{ badge(l.icon, l.hue) }}<span class="name">{{ t('home.' ~ l.key) }}</span>{% if count %}<span class="count">{{ count }}</span>{% endif %}</a>{% endmacro %}
 {% block title %}{{ t('app.home') }} · {{ t('app.name') }}{% endblock %}
 {% block main %}
-<h1>{{ t('home.hello') }}, {{ actor.name }}</h1>
-<p class="sub">{{ t('role.' ~ actor.role) }}</p>
-{% if actor.role != 'worker' %}{{ figures(t, figs) }}{% if actor.role != 'owner' %}<p><a class="back" href="/overview">{{ t('over.all') }} →</a></p>{% endif %}{% endif %}
+<div class="hello"><div><h1>{{ t('home.hello') }}, {{ actor.name }}</h1><p>{{ t('role.' ~ actor.role) }} · {{ today | day }}</p></div>
+{% if actor.role == 'hr' %}<a class="button call" href="/demands/new">{{ icon('plus') }}{{ t('home.new_demand') }}</a>{% elif actor.role == 'area_manager' %}<a class="button call" href="/workers/enrol">{{ icon('plus') }}{{ t('home.enrol') }}</a>{% endif %}</div>
 {% if actor.role == 'worker' %}
-{% if worker and worker.status != 'VERIFIED' %}<div class="box"><b>{{ t('worker.' ~ worker.status) }}</b><p>{{ t('home.' ~ worker.status) }}</p>{% if worker.status_reason %}<p>{{ worker.status_reason }}</p>{% endif %}{% if worker.status == 'REJECTED' %}<a class="button primary" href="/workers/{{ worker.id }}/edit">{{ t('worker.fix') }}</a>{% endif %}</div>{% endif %}
-<h2>{{ t('home.my_job') }}</h2>
-{% if jobs %}<ul class="list">{% for j in jobs %}<li><b>{{ j.industry }}</b><p>{{ t('skill.' ~ j.skill) }} · {{ j.monthly | rupees }} {{ t('job.month') }}</p><p>{{ t('job.from') }} {{ j.start_date | day }}{% if j.end_date %} {{ t('job.to') }} {{ j.end_date | day }}{% endif %}</p></li>{% endfor %}</ul><h2>{{ t('home.my_shifts') }}</h2>{% endif %}
-{% if not shifts %}<p class="empty">{{ t('home.no_shift') }}</p>{% else %}
-<ul class="list">{% for s in shifts %}<li class="split"><div><b>{{ s.industry }}</b><p>{{ t('shift.' ~ s.code) }}, {{ s.starts_at | ist }}–{{ s.ends_at | ist }}</p><p>{{ s.work_date.strftime('%d/%m/%Y') }}</p></div><span class="chip" data-phase="{{ s.phase }}">{{ t('phase.' ~ s.phase) }}</span></li>{% endfor %}</ul>{% endif %}
+{% if worker and worker.status != 'VERIFIED' %}<div class="box warn"><b>{{ t('worker.' ~ worker.status) }}</b><p>{{ t('home.' ~ worker.status) }}</p>{% if worker.status_reason %}<p>{{ worker.status_reason }}</p>{% endif %}{% if worker.status == 'REJECTED' %}<a class="button primary" href="/workers/{{ worker.id }}/edit">{{ t('worker.fix') }}</a>{% endif %}</div>{% endif %}
+<section class="hero"><h2>{{ t('home.my_shifts') }}</h2>
+{% if not shifts %}<p>{{ t('home.no_shift') }}</p>{% endif %}
+{% for s in shifts %}<div class="turn"><p class="clock">{{ s.starts_at | ist }}–{{ s.ends_at | ist }}</p><p><b>{{ s.industry }}</b><br>{{ t('shift.' ~ s.code) }} · {{ s.work_date | day }}</p><span class="chip" data-phase="{{ s.phase }}">{{ t('phase.' ~ s.phase) }}</span></div>{% endfor %}
+</section>
+<a class="button call raise" href="/tickets/new">{{ icon('raise') }}<span>{{ t('home.raise') }}<small>{{ t('home.raise_help') }}</small></span>{{ icon('go') }}</a>
+{% if jobs %}{{ figures(t, figs) }}{% endif %}
+{% for _, links in menu %}<nav class="doors" aria-label="{{ t('tab.more') }}">{% for l in links %}{{ tile(l, waiting.get(l.key)) }}{% endfor %}</nav>{% endfor %}
+<section class="part"><h2>{{ t('home.my_job') }}</h2>
+{% if jobs %}<ul class="list">{% for j in jobs %}<li class="pick">{{ badge('WORK', 'amber') }}<div><b>{{ j.industry }}</b><p>{{ t('skill.' ~ j.skill) }} · {{ j.monthly | rupees }} {{ t('job.month') }}</p><p>{{ t('job.from') }} {{ j.start_date | day }}{% if j.end_date %} {{ t('job.to') }} {{ j.end_date | day }}{% endif %}</p></div></li>{% endfor %}</ul>{% else %}<p class="empty">{{ t('home.no_job') }}</p>{% endif %}</section>
+{% else %}
+{{ figures(t, figs) }}
+{% set due, done = [], [] %}{% for _, links in menu %}{% for l in links if waiting.get(l.key) is not none %}{% set _ = (due if waiting[l.key] else done).append(l) %}{% endfor %}{% endfor %}
+<div class="halves">
+<section class="panel"><h2>{{ t('home.group_today') }}</h2>
+{% if due %}<ul class="todo">{% for l in due %}<li><a href="{{ l.url }}">{{ badge(l.icon, l.hue) }}<span class="name">{{ t('home.' ~ l.key) }}</span><span class="count">{{ waiting[l.key] }}</span>{{ icon('go') }}</a></li>{% endfor %}</ul>{% endif %}
+{% if done %}<p class="alldone">{{ icon('check') }}<span>{{ t('home.nothing') }}: {% for l in done %}<a href="{{ l.url }}">{{ t('home.' ~ l.key) }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span></p>{% endif %}
+</section>
+{% if days %}<section class="panel"><h2>{{ t('over.days') }}</h2>{{ columns(t, days | sort(attribute='day')) }}<p><a class="back" href="/overview">{{ t('over.all') }} →</a></p></section>{% elif actor.role != 'owner' %}<section class="panel"><h2>{{ t('over.title') }}</h2><p><a class="back" href="/overview">{{ t('over.all') }} →</a></p></section>{% endif %}
+</div>
+<div class="menu-part" id="menu">{% for group, links in menu %}<h2>{{ t('home.group_' ~ group) if group else t('tab.more') }}</h2><nav class="doors">{% for l in links %}{{ tile(l, waiting.get(l.key)) }}{% endfor %}</nav>{% endfor %}</div>
 {% endif %}
-{% set groups = {'admin': [('today', [('demands', '/demands'), ('approve_days', '/attendance/queue'), ('disputes', '/disputes'), ('waiting', '/workers?status=PENDING'), ('skill_checks', '/skill-check'), ('places', '/properties?check=true'), ('stays', '/stays'), ('tickets', '/tickets'), ('policies', '/insurance'), ('compliance', '/admin/compliance')]), ('people', [('people', '/assignments'), ('attendance', '/attendance'), ('gates', '/gates'), ('board', '/shifts'), ('workers', '/workers'), ('industries', '/admin/industries')]), ('money', [('wage_runs', '/payroll'), ('invoices', '/billing'), ('bank', '/payroll/bank'), ('wages', '/admin/wages')]), ('setup', [('imports', '/admin/imports'), ('users', '/admin/users'), ('areas', '/admin/areas'), ('schemes_admin', '/admin/schemes'), ('deadlines', '/admin/deadlines'), ('requests', '/admin/requests'), ('breaches', '/admin/breaches'), ('audit', '/admin/audit')])], 'area_manager': [('today', [('approve_days', '/attendance/queue'), ('disputes', '/disputes'), ('demands', '/demands'), ('waiting', '/workers?status=PENDING'), ('skill_checks', '/skill-check'), ('places', '/properties?check=true'), ('stays', '/stays'), ('tickets', '/tickets'), ('policies', '/insurance')]), ('people', [('enrol', '/workers/enrol'), ('people', '/assignments'), ('attendance', '/attendance'), ('gates', '/gates'), ('board', '/shifts'), ('workers', '/workers')])], 'hr': [('', [('send_days', '/attendance'), ('fill', '/demands'), ('replacement', '/assignments'), ('gates', '/gates'), ('board', '/shifts'), ('my_invoices', '/invoices'), ('tickets', '/tickets')])], 'payroll': [('', [('wage_runs', '/payroll'), ('invoices', '/billing'), ('bank', '/payroll/bank')])], 'worker': [('', [('my_pay', '/my-pay'), ('my_days', '/my-days'), ('my_room', '/stays'), ('my_cover', '/insurance'), ('skill_check', '/skill-check'), ('schemes', '/schemes'), ('tickets', '/tickets')])], 'owner': [('', [('stays', '/stays'), ('my_places', '/properties'), ('tickets', '/tickets')])]}.get(actor.role, []) %}
-{% if actor.role == 'worker' and jobs %}{{ figures(t, figs) }}{% endif %}
-{% if actor.role == 'worker' %}<a class="button primary raise" href="/tickets/new"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#raise"/></svg>{{ t('home.raise') }}</a>{% endif %}
-{% if actor.role == 'hr' %}<a class="button primary raise" href="/demands/new">{{ t('home.new_demand') }}</a>{% endif %}
-{% for group, links in groups %}{% if group %}<h2>{{ t('home.group_' ~ group) }}</h2>{% endif %}<nav class="doors">{% for key, url in links + ([('me', '/me')] if loop.last else []) %}<a href="{{ url }}">{{ t('home.' ~ key) }}{% set count = {'waiting': waiting, 'skill_checks': skill_checks, 'tickets': open_tickets, 'demands': demands, 'fill': demands, 'approve_days': sheets, 'send_days': sheets or none, 'disputes': disputes, 'wage_runs': runs, 'bank': banks, 'places': places, 'stays': stay_requests, 'policies': policies, 'schemes_admin': schemes, 'compliance': alerts}.get(key) %}{% if count is not none %}<span class="chip" {% if count %}data-status="LATE"{% endif %}>{{ count }}</span>{% else %}<span aria-hidden="true">›</span>{% endif %}</a>{% endfor %}</nav>{% endfor %}
 {% endblock %}

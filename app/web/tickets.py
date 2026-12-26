@@ -28,6 +28,7 @@ def new_page(
     session: Db,
     actor: Actor,
     kind: str,
+    category: str,
     worker_id: int | None,
     data: TicketInput | None = None,
     error: AppError | None = None,
@@ -43,7 +44,8 @@ def new_page(
         "ticket_new.html",
         error.status if error else 200,
         kind=kind if kind in CATEGORIES else "",
-        categories=CATEGORIES.get(kind, ()),
+        category=category if category in CATEGORIES.get(kind, ()) else "",
+        all=CATEGORIES,
         worker=worker,
         v=data,
         client_key=data.client_key if data else str(uuid.uuid4()),
@@ -53,9 +55,14 @@ def new_page(
 
 @router.get("/tickets/new")
 def new(
-    request: Request, session: Db, actor: CurrentActor, kind: str = "", worker: int | None = None
+    request: Request,
+    session: Db,
+    actor: CurrentActor,
+    kind: str = "",
+    category: str = "",
+    worker: int | None = None,
 ) -> Response:
-    return new_page(request, session, actor, kind, worker)
+    return new_page(request, session, actor, kind, category, worker)
 
 
 @router.post("/tickets/new")
@@ -72,7 +79,7 @@ def create(
     except AppError as exc:
         if exc.status in (403, 404):
             raise
-        return new_page(request, session, actor, data.kind, worker, data, exc)
+        return new_page(request, session, actor, data.kind, data.category, worker, data, exc)
     # An area manager cannot open a private ticket, even one they raised for someone.
     hidden = ticket.private and actor.role == "area_manager"
     return go("/tickets?sent=1" if hidden else f"/tickets/{ticket.id}")

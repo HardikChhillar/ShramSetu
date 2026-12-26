@@ -3,12 +3,14 @@
 {% set mood = {'RESOLVED': 'ON_SITE', 'OPEN': 'LATE'} %}
 {% set staff = actor.role in ['admin', 'area_manager'] %}
 {% macro act(action, label, style='') %}<form method="post">{{ field(csrf) }}<button class="wide {{ style }}" name="action" value="{{ action }}">{{ t(label) }}</button></form>{% endmacro %}
+{% from '_icons.html' import icon, badge, hues %}
 {% block title %}{{ t('ticket.number') }} {{ k.id }} · {{ t('app.name') }}{% endblock %}
 {% block main %}
 <div class="narrow stack">
 <p><a class="back" href="/tickets">← {{ t('home.tickets') }}</a></p>
-<h1>{{ t('cat.' ~ k.category) }}</h1>
-<div class="marks start"><span class="chip" data-status="{{ mood.get(k.status) }}">{{ t('st.' ~ k.status) }}</span>{% if overdue and actor.role != 'worker' %}<span class="chip" data-status="ABSENT">{{ t('ticket.overdue') }}</span>{% endif %}{% if staff and k.private %}<span class="chip" data-status="LATE">{{ t('ticket.private') }}</span>{% endif %}{% if staff and k.shared %}<span class="chip">{{ t('ticket.shared') }}</span>{% endif %}{% if k.reopened %}<span class="chip">{{ t('ticket.reopened') }}</span>{% endif %}</div>
+<div class="chosen">{{ badge(k.category, hues[k.category]) }}<div><h1>{{ t('cat.' ~ k.category) }}</h1><p>{{ t('kind.' ~ k.kind) }}</p></div></div>
+{% if actor.role == 'worker' %}{% set steps = ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'RESOLVED'] %}{% set at = steps.index(k.status) if k.status in steps else 4 %}<ol class="steps">{% for s in steps %}<li{% if loop.index0 < at %} class="past"{% elif loop.index0 == at %} class="now" aria-current="step"{% endif %}><i aria-hidden="true"></i>{{ t('st.' ~ s) }}</li>{% endfor %}</ol>{% endif %}
+<div class="marks start">{% if actor.role != 'worker' or k.status == 'CLOSED' %}<span class="chip" data-status="{{ mood.get(k.status) }}">{{ t('st.' ~ k.status) }}</span>{% endif %}{% if overdue and actor.role != 'worker' %}<span class="chip" data-status="ABSENT">{{ t('ticket.overdue') }}</span>{% endif %}{% if staff and k.private %}<span class="chip" data-status="LATE">{{ t('ticket.private') }}</span>{% endif %}{% if staff and k.shared %}<span class="chip">{{ t('ticket.shared') }}</span>{% endif %}{% if k.reopened %}<span class="chip">{{ t('ticket.reopened') }}</span>{% endif %}</div>
 {{ problem(t, error) }}
 {% if k.details %}<p class="words">{{ k.details }}</p>{% endif %}
 {% if photo %}<img class="evidence" src="{{ photo }}" alt="{{ t('ticket.photo') }}">{% endif %}

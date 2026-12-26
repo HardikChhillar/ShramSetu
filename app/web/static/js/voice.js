@@ -18,7 +18,7 @@ export function setUpVoice() {
       button.hidden = false;
       button.addEventListener('click', () => {
         const part = document.querySelector(button.dataset.speak);
-        const lines = [...part.querySelectorAll('legend, label, p')];
+        const lines = [...part.querySelectorAll('legend, label, p, h2, .name, button[aria-pressed]')];
         const text = (lines.length ? lines : [part]).map((line) => line.textContent.trim()).join('. ');
         say(text, part.closest('[lang]').lang);
       });

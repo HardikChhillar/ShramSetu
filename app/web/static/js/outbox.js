@@ -81,12 +81,12 @@ export function setUpTicketForm(form) {
   };
   let photo = null;
 
-  const old = drafts().findLast((d) => !d.pending && d.fields.kind === form.elements.kind.value);
+  const old = drafts().findLast((d) => !d.pending && d.fields.kind === form.elements.kind.value
+    && d.fields.category === form.elements.category.value);
   if (old) {
     form.elements.client_key.value = old.fields.client_key;
     form.elements.details.value = old.fields.details ?? '';
     form.elements.about_staff.checked = 'about_staff' in old.fields;
-    if (old.fields.category) form.elements.category.value = old.fields.category;
     photo = old.photo ?? null;
   }
   form.addEventListener('input', () => {
@@ -150,7 +150,7 @@ export function setUpOutbox() {
         banner('sent', result.id, `/tickets/${result.id}`);
       } else if (result.error) {
         save({ ...draft, pending: false });
-        if (!here) banner('problem', '', `/tickets/new?kind=${draft.fields.kind}`);
+        if (!here) banner('problem', '', `/tickets/new?kind=${draft.fields.kind}&category=${draft.fields.category}`);
       }
     }
     busy = false;

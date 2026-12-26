@@ -260,15 +260,19 @@ def _worker(session: Session, actor: Actor, now: datetime) -> list[Figure]:
 # --- what the pages ask for
 
 
-def headline(session: Session, actor: Actor, now: datetime) -> list[Figure]:
-    """At most four numbers for the first page."""
+def first_page(session: Session, actor: Actor, now: datetime) -> Overview:
+    """At most four numbers, and the last 14 days for those who look after attendance."""
     if actor.role == "owner":
-        return _owner(session, actor, now)
+        return Overview(_owner(session, actor, now))
     if actor.role == "worker":
-        return _worker(session, actor, now) if actor.worker_id is not None else []
+        return Overview(_worker(session, actor, now) if actor.worker_id is not None else [])
     if actor.role == "payroll":
-        return _money(session, actor, None, ist_date(now))[0]
-    return _operations(session, actor, None, now).figures
+        return Overview(_money(session, actor, None, ist_date(now))[0])
+    return _operations(session, actor, None, now)
+
+
+def headline(session: Session, actor: Actor, now: datetime) -> list[Figure]:
+    return first_page(session, actor, now).figures
 
 
 def areas(session: Session, actor: Actor) -> dict[int, str]:

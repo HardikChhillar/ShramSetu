@@ -56,28 +56,39 @@ def home(request: Request, session: Db, actor: CurrentActor) -> Response:
     if actor.role == "worker" and actor.worker_id is None:
         return RedirectResponse("/enrol", status_code=303)
     now = utcnow()
+    today = ist_date(now)
+    first = dashboard.first_page(session, actor, now)
+    alerts = compliance.overview(session, actor, today).alerts if actor.role == "admin" else None
+    asked = demand.count_waiting(session, actor)
+    sheets = register.count_waiting(session, actor)
+    # How many are waiting behind a menu entry. None: this role does not have that work.
+    waiting = {
+        "waiting": workers.count_pending(session, actor),
+        "skill_checks": skillcheck.count_waiting(session, actor),
+        "tickets": tickets.count_unfinished(session, actor),
+        "demands": asked,
+        "fill": asked,
+        "approve_days": sheets,
+        "send_days": sheets or None,
+        "disputes": register.count_disputes(session, actor),
+        "wage_runs": payroll.count_waiting(session, actor),
+        "bank": bank.count_waiting(session, actor),
+        "places": listing.count_to_check(session, actor),
+        "stays": housing.count_requests(session, actor),
+        "policies": insurance.count_ending(session, actor, now),
+        "schemes_admin": schemes.count_to_check(session, actor, now),
+        "compliance": None if alerts is None else len(alerts),
+    }
     return render(
         request,
         "home.html",
-        figs=dashboard.headline(session, actor, now),
+        figs=first.figures,
+        days=first.days,
         shifts=service.own_shifts(session, actor, now),
-        jobs=allocation.own_jobs(session, actor, ist_date(now)),
+        jobs=allocation.own_jobs(session, actor, today),
         worker=workers.own_record(session, actor),
-        waiting=workers.count_pending(session, actor),
-        skill_checks=skillcheck.count_waiting(session, actor),
-        open_tickets=tickets.count_unfinished(session, actor),
-        demands=demand.count_waiting(session, actor),
-        sheets=register.count_waiting(session, actor),
-        disputes=register.count_disputes(session, actor),
-        runs=payroll.count_waiting(session, actor),
-        places=listing.count_to_check(session, actor),
-        stay_requests=housing.count_requests(session, actor),
-        policies=insurance.count_ending(session, actor, now),
-        schemes=schemes.count_to_check(session, actor, now),
-        banks=bank.count_waiting(session, actor),
-        alerts=len(compliance.overview(session, actor, ist_date(now)).alerts)
-        if actor.role == "admin"
-        else None,
+        waiting=waiting,
+        today=today,
     )
 
 

@@ -12,6 +12,7 @@ from app.core.clock import IST
 from app.core.config import get_settings
 from app.core.i18n import LANGUAGES, translate
 from app.modules.auth.deps import csrf_token
+from app.web import nav
 
 HERE = Path(__file__).parent
 templates = Jinja2Templates(HERE / "templates")
@@ -72,10 +73,18 @@ def language(request: Request) -> str:
 
 def render(request: Request, name: str, status: int = 200, **context: Any) -> HTMLResponse:
     lang = language(request)
+    actor = getattr(request.state, "actor", None)
+    # Someone who has not enrolled yet has nowhere to go.
+    role = actor.role if actor and (actor.role != "worker" or actor.worker_id) else ""
+    menu, tabs = nav.MENU.get(role, ()), nav.TABS.get(role, ())
     context |= {
+        "menu": menu,
+        "tabs": tabs,
+        "here": nav.current([link.url for _, links in menu for link in links], request.url.path),
+        "here_tab": nav.current([tab.url for tab in tabs], request.url.path),
         "lang": lang,
         "t": lambda key: translate(lang, key),
-        "actor": getattr(request.state, "actor", None),
+        "actor": actor,
         "csrf": csrf_token(request),
         "sample": get_settings().sample_data_enabled,
     }
