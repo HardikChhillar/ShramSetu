@@ -73,6 +73,8 @@ class Punch(Base):
     roster_entry_id: Mapped[int] = mapped_column(ForeignKey("roster_entry.id"))
     kind: Mapped[str] = mapped_column(String(3))
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # The tablet or machine it came from; empty for sample data.
+    device_id: Mapped[int | None] = mapped_column(ForeignKey("gate_device.id"))
 
 
 MARKS = ("PRESENT", "HALF_DAY", "ABSENT", "PAID_LEAVE", "WEEKLY_OFF", "HOLIDAY")

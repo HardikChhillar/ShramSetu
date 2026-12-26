@@ -35,7 +35,7 @@ from tests.helpers import csrf, login
 # Pages for people who are not signed in.
 PUBLIC = {
     "/api/v1/auth/otp", "/api/v1/auth/verify", "/lang/{lang}", "/sw.js", "/offline", "/login",
-    "/login/code", "/dev/sms", "/healthz", "/readyz",
+    "/login/code", "/dev/sms", "/healthz", "/readyz", "/gate",
 }  # fmt: skip
 TABLES = {
     "shift_id": "shift", "roster_id": "roster_entry", "worker_id": "worker",
@@ -44,7 +44,8 @@ TABLES = {
     "invoice_id": "invoice", "industry_id": "industry", "property_id": "property",
     "stay_id": "stay", "policy_id": "insurance_policy", "scheme_id": "scheme",
     "licence_id": "licence", "row_id": "minimum_wage", "batch_id": "import_batch",
-    "request_id": "data_request", "breach_id": "breach",
+    "request_id": "data_request", "breach_id": "breach", "device_id": "gate_device",
+    "check_id": "skill_check",
 }  # fmt: skip
 WORDS = {"mode": "edit", "action": "stop", "table": "wage", "kind": "worker", "lang": "en"}
 

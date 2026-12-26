@@ -13,7 +13,7 @@ from app.modules.auth.models import REQUEST_KINDS, Breach, Consent, DataRequest
 
 # Change this whenever the notice text changes: everyone is then asked again at their next page.
 # "draft": the text has not yet been approved by the business (task.md, before code).
-NOTICE_VERSION = "draft-4"
+NOTICE_VERSION = "draft-5"
 
 
 def record_consent(

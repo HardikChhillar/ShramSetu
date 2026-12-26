@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{{ industry }} · {{ device.name }}{% endblock %}
+{% block main %}
+<div class="narrow stack" id="gate"><div class="split"><h1>{{ industry }}</h1><span>{{ device.name }}</span></div>
+<video class="camera" id="camera" autoplay playsinline muted aria-label="{{ t('gate.camera') }}"></video>
+<div class="gate-answer" id="gate-answer" role="status" aria-live="assertive"><p>{{ t('gate.look') }}</p></div>
+<button class="primary raise" id="gate-go" disabled>{{ t('gate.mark') }}</button>
+<form class="stack" id="gate-number" hidden><label for="number">{{ t('gate.type_number') }}</label><input id="number" name="number" class="code" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off"><button class="primary">{{ t('gate.mark') }}</button></form>
+<p class="hint">{{ t('gate.no_photo_kept') }}</p>
+<div hidden id="gate-words" data-IN="{{ t('gate.said_IN') }}" data-OUT="{{ t('gate.said_OUT') }}" data-SAME="{{ t('gate.said_SAME') }}" data-look="{{ t('gate.look') }}" data-wait="{{ t('gate.wait') }}"></div>
+{% for code in ['network', 'request_failed', 'server_error', 'busy', 'gate_key', 'gate_off', 'page_expired', 'camera_off', 'face_off', 'no_face', 'face_far', 'many_faces', 'face_unknown', 'face_unsure', 'face_other', 'face_missing', 'number_unknown', 'no_shift_now', 'other_shift', 'not_at_industry', 'photo_invalid', 'photo_too_big', 'photo_needed'] %}<template data-error="{{ code }}">{{ t('error.' ~ code) }}</template>{% endfor %}</div>
+{% endblock %}

@@ -159,6 +159,12 @@ def jobs_between(session: Session, worker_id: int, first: date, last: date) -> S
     return repository.overlapping(session, first, last, Assignment.worker_id == worker_id)
 
 
+def with_job_since(session: Session, worker_ids: Collection[int], day: date) -> set[int]:
+    """For the gate service: those who have, had or will have a job on or after this day."""
+    found = repository.overlapping(session, day, date.max, Assignment.worker_id.in_(worker_ids))
+    return {job.worker_id for job in found}
+
+
 def job_on(session: Session, actor: Actor, worker_id: int, day: date) -> Assignment | None:
     """The job of a worker on a day, if this person may see it."""
     found = repository.overlapping(

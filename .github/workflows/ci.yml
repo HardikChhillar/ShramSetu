@@ -10,13 +10,19 @@ jobs:
         env: {POSTGRES_USER: shramsetu, POSTGRES_PASSWORD: ci, POSTGRES_DB: shramsetu}
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U shramsetu" --health-interval 2s --health-retries 30
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-retries 30
     env:
       DATABASE_URL: postgresql+psycopg://shramsetu:ci@localhost:5432/shramsetu
+      REDIS_URL: redis://localhost:6379/0
       SECRET_KEY: ci-only-not-a-real-secret-0123456789
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --frozen
+      - run: uv run python scripts/get_models.py
       - run: uv run ruff check . && uv run ruff format --check .
       - run: uv run mypy
       - run: uv run pytest

@@ -22,6 +22,7 @@ from app.modules.auth.router import router as auth_api
 from app.modules.billing.router import router as billing_api
 from app.modules.dashboard.router import router as dashboard_api
 from app.modules.demand.router import router as demand_api
+from app.modules.gate.router import router as gate_api
 from app.modules.housing.router import router as housing_api
 from app.modules.imports.reading import MAX_FILE
 from app.modules.insurance.router import router as insurance_api
@@ -37,12 +38,14 @@ from app.web import (
     compliance,
     dashboard,
     demands,
+    gate,
     housing,
     imports,
     insurance,
     pages,
     payroll,
     schemes,
+    skillcheck,
     tickets,
     workers,
 )
@@ -94,6 +97,9 @@ def create_app() -> FastAPI:
         tickets.router,
         demands.router,
         attendance.router,
+        gate.router,
+        gate_api,
+        skillcheck.router,
         payroll.router,
         payroll_api,
         billing.router,

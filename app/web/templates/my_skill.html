@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('skillcheck.title') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('skillcheck.title') }}</h1><p>{{ t('me.skill') }}: <b>{{ t('skill.' ~ c.skill) }}</b></p>{{ problem(t, error) }}
+{% if c.last %}<div class="box{% if c.last.status == 'NOT_YET' %} warn{% endif %}"><b>{{ t('skillcheck.' ~ c.last.status) }}</b><p>{{ t('skillcheck.own_' ~ c.last.status) }}</p>{% if c.last.note %}<p>{{ c.last.note }}</p>{% endif %}{% if c.again_at %}<p>{{ t('skillcheck.again') }} {{ c.again_at | stamp }}</p>{% endif %}</div>{% endif %}
+{% if c.choices %}<p>{{ t('skillcheck.intro') }}</p>
+<form class="stack" method="post">{{ field(csrf) }}{% for q in c.choices %}<fieldset class="box" id="q-{{ q.key }}"><legend>{{ q.hi if lang == 'hi' else q.en }}</legend>{% for o in q.options %}<label><input type="radio" name="{{ q.key }}" value="{{ loop.index0 }}" required{% if given.get(q.key) == loop.index0 | string %} checked{% endif %}> {{ o[1] if lang == 'hi' else o[0] }}</label>{% endfor %}<button type="button" data-speak="#q-{{ q.key }}" hidden>{{ t('voice.listen') }}</button></fieldset>{% endfor %}
+{% for q in open %}<div class="box stack"><label for="{{ q.key }}" id="l-{{ q.key }}">{{ q.hi if lang == 'hi' else q.en }}</label><textarea id="{{ q.key }}" name="{{ q.key }}" rows="3" maxlength="1000" required>{{ given.get(q.key, '') }}</textarea><button type="button" data-speak="#l-{{ q.key }}" hidden>{{ t('voice.listen') }}</button><button type="button" data-listen="#{{ q.key }}" data-stop="{{ t('voice.stop') }}" hidden>{{ t('voice.speak') }}</button></div>{% endfor %}
+<p class="hint" data-voice-note hidden>{{ t('voice.note') }}</p><button class="primary">{{ t('skillcheck.send') }}</button></form>{% endif %}</div>
+{% endblock %}

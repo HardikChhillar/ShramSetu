@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('gate.people') }} · {{ company }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p><a class="back" href="/gates?industry={{ id }}">← {{ t('gate.title') }}</a></p><h1>{{ t('gate.people') }}</h1><p>{{ company }}</p><p class="hint">{{ t('gate.people_help') }}</p>
+{% if not people %}<p class="empty">{{ t('att.nobody') }}</p>{% else %}<ul class="list">{% for p in people %}<li class="split"><div><b>{{ p.worker.full_name }}</b><p>{{ p.worker.code }}</p>{% if p.has_face %}<span class="chip" data-status="ON_SITE">{{ t('gate.has_face') }}</span>{% endif %}</div><b class="number">{{ p.worker.id }}</b></li>{% endfor %}</ul>{% endif %}
+<p class="pages">{% if page > 1 %}<a class="back" href="?page={{ page - 1 }}">← {{ t('page.previous') }}</a>{% endif %}{% if more %}<a class="back" href="?page={{ page + 1 }}">{{ t('page.next') }} →</a>{% endif %}</p></div>
+{% endblock %}

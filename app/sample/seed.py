@@ -15,6 +15,7 @@ from app.modules.industries.models import Industry
 from app.modules.workers.models import Worker
 from app.sample import data
 from app.sample.billing import seed_billing
+from app.sample.gate import seed_gate
 from app.sample.housing import seed_housing
 from app.sample.insurance import seed_insurance
 from app.sample.live import tick
@@ -113,6 +114,7 @@ def seed(session: Session, now: datetime) -> None:
     seed_pay(session, now)
     seed_billing(session)
     seed_insurance(session, now)
+    seed_gate(session, now)
 
 
 if __name__ == "__main__":

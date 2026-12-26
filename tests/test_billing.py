@@ -419,3 +419,51 @@ def test_pages_in_both_languages(client: TestClient, small: Session, sms: Memory
                 response = client.get(path)
                 assert response.status_code == 200, path
                 assert len(response.content) < 200_000
+
+
+# --- payments received
+
+
+def test_payments_and_overdue(client: TestClient, plant: Session, locked: WageRun) -> None:  # noqa: F811
+    invoice = issued(plant, locked)
+    page, today = f"/billing/invoices/{invoice.id}", ist_date(utcnow())
+    who, admin_ = actor(plant, "payroll"), actor(plant, "admin")
+    late = today + service.PAY_WITHIN + timedelta(days=1)
+    assert not service.unpaid(plant, who, late - timedelta(days=1))[0].overdue
+    first = next(x for x in service.unpaid(plant, who, late) if x.invoice.id == invoice.id)
+    assert first.overdue and first.owed == invoice.total
+
+    login(client, "payroll")
+    tax = {"action": "payment", "kind": "TDS", "sum_paid": "1,000.50", "received_on": str(today)}
+    assert post(client, page, **tax) == 303
+    assert post(client, page, **tax) == 409  # a double tap
+    for change in (
+        {"sum_paid": "0"},
+        {"sum_paid": "abc"},
+        {"kind": "CASH"},
+        {"received_on": str(today + timedelta(days=1))},
+        {"received_on": str(today - timedelta(days=400))},
+    ):
+        assert post(client, page, **(tax | change)) == 400, change
+    assert post(client, page, **(tax | {"sum_paid": str(invoice.total)})) == 409  # too much
+    rest = invoice.total - D("1000.50")
+    paid = {"kind": "BANK", "sum_paid": str(rest), "reference": "UTR 1234 5678 9012"}
+    assert post(client, page, **(tax | paid)) == 303
+    plant.expire_all()
+    found = service.balance(plant, invoice, late)
+    assert found.owed == 0 and not found.overdue
+    assert "9012" not in found.payments[-1].reference
+    assert invoice.id not in {x.invoice.id for x in service.unpaid(plant, who, late)}
+    assert client.get("/billing/unpaid").status_code == 200
+
+    refused("invoice_has_payments", service.cancel, plant, admin_, invoice.id, "Wrong", utcnow())
+    plant.rollback()
+    last = found.payments[-1].id
+    assert post(client, page, action="remove_payment", payment=str(last)) == 403
+    login(client, "hr")
+    assert client.get("/billing/unpaid").status_code == 403
+    assert post(client, page, **tax) == 403
+    login(client, "admin")
+    assert post(client, page, action="remove_payment", payment=str(last)) == 303
+    assert post(client, page, action="remove_payment", payment=str(last)) == 404
+    assert service.balance(plant, invoice, late).owed == rest

@@ -10,6 +10,8 @@ from app.modules.auth import privacy, service
 from app.modules.auth.deps import LOGIN_COOKIE, SESSION_COOKIE, CurrentActor, Db, SignedIn
 from app.modules.auth.models import REQUEST_KINDS
 from app.modules.auth.router import finish_login, start_login
+from app.modules.gate import service as gate
+from app.modules.skillcheck import service as skillcheck
 from app.modules.workers import service as workers
 from app.web.render import language, render
 
@@ -81,6 +83,7 @@ def me_page(
         error=error,
         worker=worker,
         photo=workers.photo_url(session, actor, worker, utcnow()) if worker else None,
+        skill_checked=bool(worker and skillcheck.checked(session, [worker])),
         consent=privacy.consent(session, actor),
         requests=privacy.own_requests(session, actor),
         kinds=REQUEST_KINDS,
@@ -109,6 +112,7 @@ def ask(
 
 @router.post("/me/withdraw")
 def withdraw(session: Db, actor: CurrentActor) -> Response:
+    gate.forget_own_face(session, actor)
     privacy.withdraw(session, actor, utcnow())
     response = go("/login")
     response.delete_cookie(SESSION_COOKIE)

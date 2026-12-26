@@ -8,7 +8,13 @@ from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.orm import Session
 
 from app.core.permissions import Actor
-from app.modules.billing.models import BillingTerms, Invoice, InvoiceSeries, Seller
+from app.modules.billing.models import (
+    BillingTerms,
+    Invoice,
+    InvoicePayment,
+    InvoiceSeries,
+    Seller,
+)
 
 
 def visible(actor: Actor) -> list[ColumnElement[bool]]:
@@ -102,3 +108,40 @@ def next_number(session: Session, prefix: str, year: str) -> int:
 def put_terms(session: Session, rows: Sequence[Mapping[str, Any]]) -> None:
     for row in rows:
         session.merge(BillingTerms(**row))
+
+
+# --- payments
+
+
+def payments(session: Session, invoice_id: int) -> Sequence[InvoicePayment]:
+    return session.scalars(
+        select(InvoicePayment)
+        .where(InvoicePayment.invoice_id == invoice_id)
+        .order_by(InvoicePayment.received_on, InvoicePayment.id)
+    ).all()
+
+
+def received(session: Session, invoice_ids: Collection[int]) -> dict[int, Decimal]:
+    rows = session.execute(
+        select(InvoicePayment.invoice_id, func.sum(InvoicePayment.amount))
+        .where(InvoicePayment.invoice_id.in_(invoice_ids))
+        .group_by(InvoicePayment.invoice_id)
+    )
+    return {invoice_id: amount for invoice_id, amount in rows}
+
+
+def unpaid(session: Session, actor: Actor) -> list[tuple[Invoice, Decimal]]:
+    """Invoices that count and are not fully paid, with what is still owed, oldest first."""
+    paid = (
+        select(InvoicePayment.invoice_id, func.sum(InvoicePayment.amount).label("amount"))
+        .group_by(InvoicePayment.invoice_id)
+        .subquery()
+    )
+    owed = Invoice.total - func.coalesce(paid.c.amount, 0)
+    rows = session.execute(
+        select(Invoice, owed)
+        .outerjoin(paid, paid.c.invoice_id == Invoice.id)
+        .where(Invoice.credit_number.is_(None), owed > 0, *visible(actor))
+        .order_by(Invoice.issued_on, Invoice.id)
+    )
+    return [(invoice, amount) for invoice, amount in rows]

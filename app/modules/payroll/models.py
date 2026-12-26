@@ -57,6 +57,18 @@ class WageRun(Base):
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class WagesSent(Base):
+    """The day the wages of a locked run went to the bank. Apart from the run, which cannot change.
+    Typed in by our staff; the bank does not tell us about each person."""
+
+    __tablename__ = "wages_sent"
+    __audited__ = True
+    run_id: Mapped[int] = mapped_column(ForeignKey("wage_run.id"), primary_key=True)
+    sent_on: Mapped[date]
+    marked_by: Mapped[int] = mapped_column(ForeignKey("user_account.id"))
+    marked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class Payslip(Base):
     __tablename__ = "payslip"
     __table_args__ = (

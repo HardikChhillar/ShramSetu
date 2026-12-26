@@ -1,7 +1,16 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Numeric, String, text
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Numeric,
+    String,
+    UniqueConstraint,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -118,3 +127,28 @@ class Invoice(Base):
     credit_reason: Mapped[str | None] = mapped_column(String(300))
     credit_irn: Mapped[str | None] = mapped_column(String(64), unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+PAID_BY = ("BANK", "TDS")
+
+
+class InvoicePayment(Base):
+    """Money received for an invoice, or tax the customer kept back and paid for us (TDS). Typed in
+    by our staff: the app never moves money."""
+
+    __tablename__ = "invoice_payment"
+    __audited__ = True
+    __table_args__ = (
+        CheckConstraint("amount > 0", name="amount"),
+        CheckConstraint(f"kind IN {PAID_BY}", name="kind"),
+        # The same line entered twice, for example by a double tap.
+        UniqueConstraint("invoice_id", "kind", "received_on", "amount", "reference"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    invoice_id: Mapped[int] = mapped_column(ForeignKey("invoice.id"))
+    kind: Mapped[str] = mapped_column(String(4))
+    amount: Mapped[Decimal] = mapped_column(Money)
+    received_on: Mapped[date]
+    reference: Mapped[str] = mapped_column(String(60))
+    added_by: Mapped[int] = mapped_column(ForeignKey("user_account.id"))
+    added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

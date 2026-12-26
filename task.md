@@ -1,4 +1,5 @@
 # task.md
+What comes after the launch is in [future_task.md](future_task.md).
 Status: [ ] todo  [~] doing  [x] done. Priority: P0 blocks launch.
 
 ## Before code (business, P0)
@@ -13,7 +14,7 @@ Status: [ ] todo  [~] doing  [x] done. Priority: P0 blocks launch.
 - [ ] Privacy notice and consent text (Hindi, English)
 
 ## Build
-- [x] M0 skeleton, Docker, CI, design tokens (CI file written; first run happens when the repo is pushed to GitHub)
+- [x] M0 skeleton, Docker, CI, design tokens (first run on GitHub 27 Dec 2026: 320 of 326 tests passed, 6 needed Redis, which is added now)
   - [x] Early preview of M4a: live shift board and shift change, on sample data (behind login since M1)
   - Research is in research-notes-updated.md (the brief calls it RESEARCH.md); its wage figures are still to be verified
 - [x] M1 OTP auth, roles, area scoping, consent, audit
@@ -57,7 +58,8 @@ Status: [ ] todo  [~] doing  [x] done. Priority: P0 blocks launch.
   - [ ] Before launch (P0): e-invoicing is compulsory above Rs 5 crore turnover a year, about 400 workers at the sample wage. IRNs are typed in by hand now; decide on a connection to the portal and print its signed QR code
   - [ ] Ask the accountant whether Haryana needs its own GST registration; the app holds one GSTIN of ours
   - [ ] Import the billing details of all industries (Bulk import)
-  - [ ] Payments received and overdue invoices are not tracked
+  - [x] Payments received, TDS kept back, and overdue invoices (27 Dec 2026)
+  - [ ] Days to pay: 30 for everyone until the contracts say otherwise
 - [x] M5 properties, beds, stays
   - [ ] Load the real owners and their rooms: import owners first, then "PG rooms and beds"; an area manager checks each property
   - [ ] Before launch: the approved privacy notice must say that a room's owner sees the worker's name and number after a confirmed booking (in the draft since M5)
@@ -65,7 +67,7 @@ Status: [ ] todo  [~] doing  [x] done. Priority: P0 blocks launch.
   - Four key numbers on every first page; the full overview (by day, area, industry and month) for admin, area manager, HR and payroll
   - Attendance: approved days only, without weekly offs, holidays and paid leave; a half day counts as half
   - Measured on a laptop with 900 industries and 105,000 workers: admin first-page numbers about 100 ms, admin overview about 300 ms, HR 5 ms
-  - [ ] Wages are shown as locked, not as paid: the app does not get the bank's confirmation
+  - [x] Payroll enters the day the wages went to the bank, and workers see it (27 Dec 2026). The bank's answer for each person is still missing
 - [x] M7 insurance records, scheme matcher
   - Insurance: record only; alerts 30 and 7 days before the end to admins and the area's managers
   - Schemes: nine starting schemes, all UNVERIFIED and hidden from workers until an admin has checked them
@@ -74,6 +76,16 @@ Status: [ ] todo  [~] doing  [x] done. Priority: P0 blocks launch.
   - [ ] Enter the real insurance policies
   - [ ] e-Shram is left out: it is for workers without EPF or ESIC, and ours normally have them
   - [ ] Before launch: the approved privacy notice must mention insurance and scheme matching (in the draft since M7)
+- [x] M9 attendance at the gate, and skill check (27 Dec 2026)
+  - Each company chooses: by hand, by face, by fingerprint, or face and fingerprint. Whatever it is, the gate only fills in the sheet; HR sends it and our staff approve it
+  - Face: a tablet with a camera; matching on our own server with OpenCV; only with the worker's own agreement; no photo is kept
+  - Fingerprint: the machine compares, a small program beside it sends number and time; no fingerprint reaches us
+  - Measured on a laptop: 21 faces a second one after the other, 26 with 8 at once (p95 347 ms)
+  - Skill check: questions read aloud, answers spoken or typed, an area manager decides. Idea from Shramik.ai, own code
+  - [ ] Before a real company uses it: try a real fingerprint machine and a real tablet (needs https)
+  - [ ] Before a real company uses it: measure at one gate how often a face is wrong or not recognised, and set the limits
+  - [ ] Before launch: approved consent text for faces; the notice in the app is a draft
+  - [ ] Before launch: trade experts check the skill questions; they are marked UNVERIFIED
 - [ ] M8 security review, restore test, load test, pilot (500 workers, 5 industries, 5 PGs), then expand by area
   - [x] Security review: every route tried without login, without page token, with other people's ids and with hostile input, for all roles; no known weakness in the packages used
   - [x] Restore test: 49 tables, 20,040 rows, all the same after the restore (development data; full size not tried)
@@ -84,16 +96,17 @@ Status: [ ] todo  [~] doing  [x] done. Priority: P0 blocks launch.
   - [ ] Pilot with real people, then expand by area
 
 ## Debug checklist (run before every release)
-- [ ] Each role sees only its own data (try changing IDs in URLs)
-- [ ] OTP expiry, resend, rate limit
-- [ ] Double tap or weak network creates no duplicate ticket or demand
-- [ ] Two users cannot take the same bed or assign the same worker twice
-- [ ] Wage below minimum, or missing wage row, is blocked
-- [ ] Dates correct in IST, including midnight and night shifts
-- [ ] Hindi text fits at 360px
-- [ ] Large or wrong-type uploads rejected
-- [ ] Logs hold no OTPs, ID numbers or documents
-- [ ] Migrations run up and down on a copy of data
+Last run 27 Dec 2026 on the development system. Do it again on the real server.
+- [x] Each role sees only its own data (try changing IDs in URLs)
+- [x] OTP expiry, resend, rate limit
+- [x] Double tap or weak network creates no duplicate ticket or demand
+- [x] Two users cannot take the same bed or assign the same worker twice
+- [x] Wage below minimum, or missing wage row, is blocked
+- [x] Dates correct in IST, including midnight and night shifts
+- [x] Hindi text fits at 360px
+- [x] Large or wrong-type uploads rejected
+- [x] Logs hold no OTPs, ID numbers or documents
+- [x] Migrations run up and down on a copy of data
 
 - [x] Wage run re-run gives identical totals; no worker paid twice or missed
 - [x] No worker-side fee or unauthorised deduction anywhere (checked for wages in M4b and for housing in M5)
@@ -106,6 +119,7 @@ Status: [ ] todo  [~] doing  [x] done. Priority: P0 blocks launch.
 | 3 | 26 Dec 2026 | all | Medium | Impossible id, date or characters in an address | Refused / server error 500 | Fixed | test_hostile_input_never_breaks_a_page |
 | 4 | 26 Dec 2026 | auth | Low | Wait until a login has ended | Record deleted / kept for ever | Fixed | test_ended_sessions_and_old_login_attempts_are_deleted |
 | 5 | 26 Dec 2026 | workers | Low | Open the link of a removed photo | Not found / server error 500 | Fixed | test_a_removed_photo_is_not_found |
+| 6 | 27 Dec 2026 | CI | Low | Tests on GitHub | All pass / 6 failed, no Redis there | Fixed, to be proven by the next run on GitHub | the run itself |
 
 ## Monthly research review
 - [ ] Minimum wages and dearness allowance (both states)
@@ -125,4 +139,4 @@ Load assumptions to test: about 5.5 million punches a month at 105,000 workers (
 Upgrade trigger: p95 over 500 ms, database CPU over 60% sustained, or job backlog.
 
 ## Later ideas
-WhatsApp updates, voice-note tickets, biometric / geo attendance, Bawal / Dharuhera / Manesar rollout, mobile app.
+Moved to [future_task.md](future_task.md).

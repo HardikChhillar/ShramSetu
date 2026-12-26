@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('home.skill_checks') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('home.skill_checks') }}</h1>
+{% if not found %}<p class="empty">{{ t('skillcheck.none') }}</p>{% else %}<ul class="list">{% for x in found %}<li><a class="split" href="/skill-check/{{ x.check.id }}"><div><b>{{ x.worker.full_name }}</b><p>{{ t('skill.' ~ x.check.skill) }} · {{ x.worker.code }}</p><p>{{ x.check.sent_at | stamp }}</p></div><span class="chip">{{ x.check.points }} / {{ x.check.out_of }}</span></a></li>{% endfor %}</ul>{% endif %}
+<p class="pages">{% if page > 1 %}<a class="back" href="?page={{ page - 1 }}">← {{ t('page.previous') }}</a>{% endif %}{% if more %}<a class="back" href="?page={{ page + 1 }}">{{ t('page.next') }} →</a>{% endif %}</p></div>
+{% endblock %}

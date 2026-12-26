@@ -102,3 +102,39 @@ def lock_entry(session: Session, actor: Actor, roster_id: int) -> RosterEntry | 
 def has_punch(session: Session, roster_id: int) -> bool:
     query = select(Punch.id).where(Punch.roster_entry_id == roster_id).limit(1)
     return session.scalar(query) is not None
+
+
+# --- punches at a gate
+
+
+def lock_worker(session: Session, worker_id: int) -> None:
+    """Two gates, or a repeated send, cannot count the same person at the same moment."""
+    session.execute(select(func.pg_advisory_xact_lock(func.hashtext(f"punch:{worker_id}"))))
+
+
+def of_industry(session: Session, industry_id: int) -> Sequence[Shift]:
+    """For a gate, whose device has been checked."""
+    return session.scalars(select(Shift).where(Shift.industry_id == industry_id)).all()
+
+
+def lock_near(
+    session: Session, industry_id: int, worker_id: int, starts_by: datetime, ends_from: datetime
+) -> Sequence[RosterEntry]:
+    return session.scalars(
+        select(RosterEntry)
+        .join(Shift, Shift.id == RosterEntry.shift_id)
+        .where(
+            Shift.industry_id == industry_id,
+            RosterEntry.worker_id == worker_id,
+            RosterEntry.starts_at <= starts_by,
+            RosterEntry.ends_at >= ends_from,
+        )
+        .order_by(RosterEntry.starts_at.desc())
+        .with_for_update(of=RosterEntry)
+        .execution_options(populate_existing=True)
+    ).all()
+
+
+def punches(session: Session, roster_id: int) -> dict[str, Punch]:
+    query = select(Punch).where(Punch.roster_entry_id == roster_id)
+    return {punch.kind: punch for punch in session.scalars(query)}

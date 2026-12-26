@@ -3,5 +3,5 @@
 {% block title %}{{ t('home.my_pay') }} · {{ t('app.name') }}{% endblock %}
 {% block main %}
 <div class="narrow stack"><h1>{{ t('home.my_pay') }}</h1>
-{% if not slips %}<p class="empty">{{ t('pay.no_slips') }}</p>{% else %}<ul class="list">{% for s, r in slips %}<li><a class="split" href="/my-pay/{{ r.id }}"><div><b>{{ r.month.strftime('%m/%Y') }}</b><p>{{ names[r.industry_id] }}</p></div><b class="amount">{{ s.net | rupees }}</b></a></li>{% endfor %}</ul>{% endif %}</div>
+{% if not slips %}<p class="empty">{{ t('pay.no_slips') }}</p>{% else %}<ul class="list">{% for s, r in slips %}<li><a class="split" href="/my-pay/{{ r.id }}"><div><b>{{ r.month.strftime('%m/%Y') }}</b><p>{{ names[r.industry_id] }}</p>{% if r.id in sent %}<p>{{ t('pay.sent_on') }} {{ sent[r.id] | day }}</p>{% endif %}</div><b class="amount">{{ s.net | rupees }}</b></a></li>{% endfor %}</ul>{% endif %}</div>
 {% endblock %}

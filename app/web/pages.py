@@ -19,6 +19,7 @@ from app.modules.insurance import service as insurance
 from app.modules.payroll import bank
 from app.modules.payroll import service as payroll
 from app.modules.schemes import service as schemes
+from app.modules.skillcheck import service as skillcheck
 from app.modules.tickets import service as tickets
 from app.modules.workers import service as workers
 from app.web.render import HERE, render
@@ -63,6 +64,7 @@ def home(request: Request, session: Db, actor: CurrentActor) -> Response:
         jobs=allocation.own_jobs(session, actor, ist_date(now)),
         worker=workers.own_record(session, actor),
         waiting=workers.count_pending(session, actor),
+        skill_checks=skillcheck.count_waiting(session, actor),
         open_tickets=tickets.count_unfinished(session, actor),
         demands=demand.count_waiting(session, actor),
         sheets=register.count_waiting(session, actor),

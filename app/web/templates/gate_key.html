@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('gate.connect') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('gate.connect') }}</h1><p>{{ t('gate.connect_help') }}</p>{{ problem(t, error) }}
+<form class="stack" method="post" action="/gate">{{ field(csrf) }}<label for="key">{{ t('gate.key') }}</label><input id="key" name="key" required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="primary">{{ t('gate.connect') }}</button></form></div>
+{% endblock %}

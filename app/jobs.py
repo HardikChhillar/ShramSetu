@@ -16,6 +16,7 @@ from app.integrations.storage import get_storage
 from app.modules.allocation import service as allocation
 from app.modules.attendance import register
 from app.modules.auth import service as auth
+from app.modules.gate import service as gate
 from app.modules.housing import service as housing
 from app.modules.imports import service as imports
 from app.modules.insurance import service as insurance
@@ -111,6 +112,7 @@ def notify_insurance(user_id: int, days: int, count: int) -> None:
 def clean_up() -> None:
     with session_factory()() as session:
         auth.clean_up(session, utcnow())
+        gate.clean_up(session, utcnow())
 
 
 @dramatiq.actor(max_retries=0, max_age=1_800_000)

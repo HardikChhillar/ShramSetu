@@ -9,3 +9,5 @@ var/
 .DS_Store
 .qodo/
 backups/
+models/
+gate-bridge/

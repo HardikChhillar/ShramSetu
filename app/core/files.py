@@ -25,7 +25,7 @@ def check_signature(actor: Actor, key: str, expires: int, signature: str, now: d
         raise AppError("link_expired")
 
 
-def clean_jpeg(content: bytes) -> bytes:
+def clean_jpeg(content: bytes, max_side: int = MAX_SIDE) -> bytes:
     """Return the photo without its metadata, which can hold the place it was taken.
 
     Only JPEG is accepted; the page converts other formats before upload.
@@ -53,7 +53,7 @@ def clean_jpeg(content: bytes) -> bytes:
         if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC) and length >= 8:
             height = int.from_bytes(content[at + 5 : at + 7])
             width = int.from_bytes(content[at + 7 : at + 9])
-            if not (0 < height <= MAX_SIDE and 0 < width <= MAX_SIDE):
+            if not (0 < height <= max_side and 0 < width <= max_side):
                 break
             sized = True
         # Drop APP1-APP13, APP15 and comments; keep APP0 and APP14, which affect colour.

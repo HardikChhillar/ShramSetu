@@ -1,7 +1,7 @@
 // Caches only the shell. Pages and API answers hold personal data and are never stored.
-const CACHE = 'shell-v11';
+const CACHE = 'shell-v13';
 const SHELL = ['/offline', '/static/css/tokens.css', '/static/css/app.css', '/static/icon.svg',
-  ...['app', 'live', 'move', 'outbox', 'photo'].map((name) => `/static/js/${name}.js`)];
+  ...['app', 'gate', 'live', 'move', 'outbox', 'photo', 'voice'].map((name) => `/static/js/${name}.js`)];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));

@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import ist_date, shift_window
 from app.modules.attendance.models import Punch, RosterEntry, Shift
+from app.modules.gate.models import FaceProfile
 from app.modules.industries.models import Industry
 from app.modules.workers.models import Worker
 from app.sample.data import SHIFT_MIX
@@ -76,6 +77,8 @@ def add_due_punches(session: Session, now: datetime) -> None:
         .join(Worker, Worker.id == RosterEntry.worker_id)
         .where(
             Worker.is_sample,
+            # Whoever tries the gate with their own face makes their own punches.
+            Worker.id.not_in(select(FaceProfile.worker_id)),
             RosterEntry.starts_at < now + timedelta(hours=1),
             RosterEntry.ends_at > now - timedelta(days=2),
         )

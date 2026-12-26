@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.permissions import Actor
 from app.modules.auth.models import Area
-from app.modules.payroll.models import Adjustment, Deduction, Payslip, WageRun
+from app.modules.payroll.models import Adjustment, Deduction, Payslip, WageRun, WagesSent
 from app.modules.workers.models import Worker
 
 AMOUNTS = (
@@ -264,3 +264,8 @@ def long_serving(
     elif actor.role != "admin":
         query = query.where(false())
     return [(worker_id, int(total)) for worker_id, total in session.execute(query)]
+
+
+def sent_on(session: Session, run_ids: Collection[int]) -> dict[int, date]:
+    query = select(WagesSent.run_id, WagesSent.sent_on).where(WagesSent.run_id.in_(run_ids))
+    return {run_id: day for run_id, day in session.execute(query)}

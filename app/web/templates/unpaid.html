@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('paid.unpaid') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p><a class="back" href="/billing">← {{ t('home.invoices') }}</a></p><h1>{{ t('paid.unpaid') }}</h1>
+{% if not found %}<p class="empty">{{ t('paid.none') }}</p>{% else %}<dl class="facts"><dt>{{ t('paid.owed') }}</dt><dd><b>{{ owed | rupees }}</b></dd><dt>{{ t('paid.overdue') }}</dt><dd><b>{{ late | rupees }}</b></dd></dl><p class="hint">{{ t('paid.within') }} {{ within }}</p>
+<ul class="list">{% for x in found %}<li><a class="split" href="/billing/invoices/{{ x.invoice.id }}"><div><b>{{ names[x.invoice.industry_id] }}</b><p>{{ x.invoice.number }} · {{ t('paid.due') }} {{ x.due_on | day }}</p>{% if x.overdue %}<span class="chip" data-status="ABSENT">{{ t('paid.overdue') }}</span>{% endif %}</div><b class="amount">{{ x.owed | rupees }}</b></a></li>{% endfor %}</ul>{% endif %}</div>
+{% endblock %}

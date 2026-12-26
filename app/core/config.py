@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     # Protects the SMS bill: codes sent per hour to numbers we do not know yet.
     new_number_sms_per_hour: int = 1000
     storage_dir: str = "var/files"
+    # Two files from scripts/get_models.py, for attendance by face.
+    face_models_dir: str = "models"
     sample_data_enabled: bool = False
 
     @model_validator(mode="after")

@@ -1,6 +1,8 @@
 """Invoices for payroll, admins and the industry they are for."""
 
+import re
 from datetime import date, timedelta
+from decimal import Decimal
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Form, Request, Response
@@ -13,6 +15,7 @@ from app.modules.auth.deps import CurrentActor, Db
 from app.modules.billing import service
 from app.modules.billing.gst import STATES, amount
 from app.modules.industries import service as industries
+from app.modules.workers.rules import parse_date
 from app.web.account import go
 from app.web.demands import number
 from app.web.imports import download
@@ -108,6 +111,25 @@ def issue(
     return go(f"/billing/invoices/{invoice.id}")
 
 
+def rupees_typed(text: str) -> Decimal | None:
+    text = re.sub(r"[,₹\s]", "", text)
+    return Decimal(text) if re.fullmatch(r"[0-9]{1,11}(\.[0-9]{1,2})?", text) else None
+
+
+@router.get("/billing/unpaid")
+def unpaid(request: Request, session: Db, actor: CurrentActor) -> HTMLResponse:
+    found = service.unpaid(session, actor, ist_date(utcnow()))
+    return render(
+        request,
+        "unpaid.html",
+        found=found,
+        names=industries.names(session, {x.invoice.industry_id for x in found}),
+        owed=sum((x.owed for x in found), Decimal(0)),
+        late=sum((x.owed for x in found if x.overdue), Decimal(0)),
+        within=service.PAY_WITHIN.days,
+    )
+
+
 def invoice_page(
     request: Request, session: Db, actor: Actor, invoice_id: int, error: AppError | None = None
 ) -> HTMLResponse:
@@ -118,6 +140,8 @@ def invoice_page(
         error.status if error else 200,
         error=error.code if error else "",
         i=invoice,
+        balance=service.balance(session, invoice, ist_date(utcnow())),
+        today=ist_date(utcnow()),
         supply=STATES[invoice.buyer_gstin[:2]],
     )
 
@@ -138,9 +162,19 @@ def change_invoice(
     action: Text = "",
     irn: Text = "",
     reason: Text = "",
+    kind: Text = "",
+    sum_paid: Text = "",
+    received_on: Text = "",
+    reference: Text = "",
+    payment: Text = "",
 ) -> Response:
     try:
-        if action == "irn":
+        if action == "payment":
+            paid, day = rupees_typed(sum_paid), parse_date(received_on)
+            service.add_payment(session, actor, invoice_id, kind, paid, day, reference, utcnow())
+        elif action == "remove_payment":
+            service.remove_payment(session, actor, invoice_id, number(payment))
+        elif action == "irn":
             service.add_irn(session, actor, invoice_id, irn)
         elif action == "cancel":
             service.cancel(session, actor, invoice_id, reason, utcnow())

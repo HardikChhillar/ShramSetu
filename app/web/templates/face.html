@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('face.title') }} · {{ s.worker.full_name }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p><a class="back" href="/workers/{{ s.worker.id }}">← {{ s.worker.full_name }}</a></p><h1>{{ t('face.title') }}</h1>{{ problem(t, error) }}
+<p>{{ t('gate.number') }}: <b class="number">{{ s.worker.id }}</b></p>
+<p class="box">{% if s.since %}{{ t('face.saved') }} {{ s.since | stamp }}{% else %}{{ t('face.none') }}{% endif %}</p>
+{% if s.worker.status != 'VERIFIED' %}<p class="box warn">{{ t('error.not_verified') }}</p>{% else %}<h2>{{ t('face.read_out') }}</h2><div class="box" lang="hi" id="face-notice">{% for p in notice %}<p>{{ p }}</p>{% endfor %}</div><button type="button" data-speak="#face-notice" hidden>{{ t('voice.listen') }}</button>
+<form class="stack" method="post" enctype="multipart/form-data">{{ field(csrf) }}<label class="check"><input type="checkbox" name="agreed" value="true" required> {{ t('face.agreed') }}</label><label for="photo">{{ t('face.photo') }}</label><input id="photo" name="photo" type="file" accept="image/*" capture="user" required><canvas id="photo-preview" class="photo" hidden></canvas><p class="hint">{{ t('face.photo_help') }}</p>{% if error == 'face_taken' %}<label class="check"><input type="checkbox" name="two_people" value="true"> {{ t('face.two_people') }}</label>{% endif %}<button class="primary" name="action" value="save">{{ t('face.save') }}</button></form>{% endif %}
+{% if s.since %}<form method="post" enctype="multipart/form-data">{{ field(csrf) }}<button class="danger wide" name="action" value="delete">{{ t('face.delete') }}</button></form>{% endif %}</div>
+{% endblock %}

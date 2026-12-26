@@ -21,7 +21,7 @@ from app.core.table import safe, to_csv
 from app.modules.allocation.compliance import rates_on
 from app.modules.billing import repository
 from app.modules.billing.gst import Amounts, clean_gstin, financial_year, work_out
-from app.modules.billing.models import BillingTerms, Invoice, Seller
+from app.modules.billing.models import PAID_BY, BillingTerms, Invoice, InvoicePayment, Seller
 from app.modules.industries import service as industries
 from app.modules.payroll import service as payroll
 from app.modules.payroll.models import WageRun
@@ -269,6 +269,8 @@ def cancel(session: Session, actor: Actor, invoice_id: int, reason: str, now: da
     invoice = _own(session, actor, invoice_id)
     if invoice.credit_number is not None:
         raise Conflict("invoice_cancelled")
+    if repository.payments(session, invoice.id):
+        raise Conflict("invoice_has_payments")
     reason = remove_long_numbers(" ".join(reason.split()))[:300]
     if not reason:
         raise AppError("reason_missing")
@@ -381,3 +383,92 @@ def register(session: Session, actor: Actor, month: date) -> bytes:
     record(session, "export", "invoice_register", month.isoformat())
     session.commit()
     return to_csv(lines)
+
+
+# --- payments received
+
+# UNVERIFIED: the contracts decide this. Change it when they are signed.
+PAY_WITHIN = timedelta(days=30)
+
+
+@dataclass(frozen=True)
+class Balance:
+    payments: Sequence[InvoicePayment]
+    owed: Decimal
+    due_on: date
+    overdue: bool
+
+
+def balance(session: Session, invoice: Invoice, today: date) -> Balance:
+    """For an invoice returned by `get`, which checks access."""
+    found = repository.payments(session, invoice.id)
+    owed = invoice.total - sum((p.amount for p in found), Decimal(0))
+    due_on = invoice.issued_on + PAY_WITHIN
+    late = owed > 0 and today > due_on and invoice.credit_number is None
+    return Balance(found, owed, due_on, late)
+
+
+def add_payment(
+    session: Session,
+    actor: Actor,
+    invoice_id: int,
+    kind: str,
+    amount: Decimal | None,
+    received_on: date | None,
+    reference: str,
+    now: datetime,
+) -> None:
+    actor.require("payroll", "admin")
+    invoice = _own(session, actor, invoice_id)
+    if invoice.credit_number is not None:
+        raise Conflict("invoice_cancelled")
+    if kind not in PAID_BY or amount is None or amount <= 0:
+        raise AppError("payment_amount")
+    if received_on is None or not invoice.issued_on <= received_on <= ist_date(now):
+        raise AppError("payment_day")
+    if amount > balance(session, invoice, ist_date(now)).owed:
+        raise Conflict("payment_too_much")
+    reference = remove_long_numbers(" ".join(reference.split()))[:60]
+    session.add(
+        InvoicePayment(
+            invoice_id=invoice.id,
+            kind=kind,
+            amount=amount,
+            received_on=received_on,
+            reference=reference,
+            added_by=actor.user_id,
+            added_at=now,
+        )
+    )
+    try:
+        session.commit()
+    except IntegrityError as exc:
+        session.rollback()
+        raise Conflict("payment_twice") from exc
+
+
+def remove_payment(session: Session, actor: Actor, invoice_id: int, payment_id: int) -> None:
+    """For a typing mistake. The audit log keeps what was removed."""
+    actor.require("admin")
+    invoice = _own(session, actor, invoice_id)
+    found = session.get(InvoicePayment, payment_id)
+    if found is None or found.invoice_id != invoice.id:
+        raise NotFound("page_not_found")
+    session.delete(found)
+    session.commit()
+
+
+@dataclass(frozen=True)
+class Unpaid:
+    invoice: Invoice
+    owed: Decimal
+    due_on: date
+    overdue: bool
+
+
+def unpaid(session: Session, actor: Actor, today: date) -> list[Unpaid]:
+    actor.require("payroll", "admin")
+    return [
+        Unpaid(i, owed, i.issued_on + PAY_WITHIN, today > i.issued_on + PAY_WITHIN)
+        for i, owed in repository.unpaid(session, actor)
+    ]

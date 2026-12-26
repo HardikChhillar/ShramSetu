@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field %}
+{% block title %}{{ t('face.title') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p><a class="back" href="/me">← {{ t('home.me') }}</a></p><h1>{{ t('face.title') }}</h1>
+{% if s %}<p>{{ t('gate.my_number') }}: <b class="number">{{ s.worker.id }}</b></p><p class="box">{% if s.since %}{{ t('face.saved') }} {{ s.since | stamp }}{% else %}{{ t('face.none') }}{% endif %}</p>{% endif %}
+<div id="face-notice" class="stack">{% for n in '1234' %}<p>{{ t('face.p' ~ n) }}</p>{% endfor %}</div><button type="button" data-speak="#face-notice" hidden>{{ t('voice.listen') }}</button>
+{% if s and s.since %}<form method="post">{{ field(csrf) }}<button class="danger wide">{{ t('face.delete') }}</button></form>{% endif %}</div>
+{% endblock %}

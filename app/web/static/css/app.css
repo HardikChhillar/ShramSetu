@@ -201,3 +201,17 @@ form:has(input[name="core_activity"][value="yes"]:checked) .only-core { display:
 form:has(input[name="covers"][value="INDUSTRY"]:checked) .only-industry, form:has(input[name="covers"][value="WORKER"]:checked) .only-worker { display: grid; }
 .choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
 .choice label { border: 1px solid var(--line); border-radius: var(--radius); padding: 0 var(--s2); }
+
+/* Gate */
+.camera { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--ink); border-radius: var(--radius); transform: scaleX(-1); }
+.gate-answer { min-height: 96px; padding: var(--s3) var(--s4); border-radius: var(--radius); background: var(--quiet-bg); font-size: var(--title); font-weight: 600; }
+.gate-answer p + p { font-size: var(--display); }
+.gate-answer[data-mood="good"] { background: var(--good-bg); color: var(--good); }
+.gate-answer[data-mood="same"] { background: var(--warn-bg); color: var(--warn); }
+.gate-answer[data-mood="bad"] { background: var(--bad-bg); color: var(--bad); }
+.key-text { font-size: var(--title); letter-spacing: .05em; }
+fieldset.box { border: 1px solid var(--line); }
+fieldset.box legend { float: left; width: 100%; }
+fieldset.box legend + label { clear: both; }
+fieldset label + .hint { margin: var(--s1) 0 var(--s2); }
+.split form { flex: none; }

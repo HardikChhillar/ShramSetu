@@ -45,6 +45,7 @@ from app.modules.payroll.models import (
     Deduction,
     Payslip,
     WageRun,
+    WagesSent,
 )
 from app.modules.workers import service as workers
 from app.modules.workers.models import Worker
@@ -612,3 +613,24 @@ def bank_file(session: Session, actor: Actor, run_id: int) -> bytes:
     )  # fmt: skip
     session.commit()
     return to_csv(lines)
+
+
+# --- wages that went to the bank
+
+
+def sent_on(session: Session, run_ids: Collection[int]) -> dict[int, date]:
+    """For runs the caller may see."""
+    return repository.sent_on(session, run_ids)
+
+
+def mark_sent(session: Session, actor: Actor, run_id: int, day: date | None, now: datetime) -> None:
+    """Workers then see the day. Marking again corrects it."""
+    run = _lock(session, actor, run_id, "APPROVED")
+    if run.approved_at is None or day is None or day > ist_date(now):
+        raise AppError("sent_day")
+    if day < ist_date(run.approved_at):
+        raise AppError("sent_day")
+    found = session.get(WagesSent, run.id) or WagesSent(run_id=run.id)
+    found.sent_on, found.marked_by, found.marked_at = day, actor.user_id, now
+    session.add(found)
+    session.commit()

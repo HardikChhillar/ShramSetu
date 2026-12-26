@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('gate.title') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('gate.title') }}</h1>{{ problem(t, error) }}
+{% if names | length > 1 %}<form class="search" method="get"><div><label for="company">{{ t('ticket.industry') }}</label><select id="company" name="industry">{% for id, name in names.items() %}<option value="{{ id }}"{% if g and id == g.industry_id %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></div><button>{{ t('board.show') }}</button></form>{% endif %}
+{% if not g %}<p class="empty">{{ t('board.empty') }}</p>{% else %}<h2>{{ g.industry }}</h2>
+{% if new %}<div class="box warn" role="status"><b>{{ t('gate.key_for') }} {{ new[0] }}</b><p class="number"><b class="key-text">{{ new[2] }}</b></p><p>{{ t('gate.key_once') }}</p><p>{{ t('gate.key_' ~ new[1]) }}</p></div>{% endif %}
+<form class="stack" method="post" action="/gates/{{ g.industry_id }}">{{ field(csrf) }}<fieldset><legend>{{ t('gate.how') }}</legend>{% for m in methods %}<label><input type="radio" name="method" value="{{ m }}"{% if m == g.method %} checked{% endif %}> <b>{{ t('gate.' ~ m) }}</b></label><p class="hint">{{ t('gate.help_' ~ m) }}</p>{% endfor %}</fieldset><p class="hint">{{ t('gate.sheet_stays') }}</p><button class="primary" name="action" value="method">{{ t('users.save') }}</button></form>
+{% if allowed[g.method] or g.devices %}<h2>{{ t('gate.devices') }}</h2>
+{% if not g.devices %}<p class="empty">{{ t('gate.no_devices') }}</p>{% else %}<ul class="list">{% for d in g.devices %}<li><div class="split"><div><b>{{ d.name }}</b><p>{{ t('gate.kind_' ~ d.kind) }} · {{ d.created_at | stamp }}</p>{% if d.kind not in allowed[g.method] %}<p>{{ t('error.gate_off') }}</p>{% endif %}</div><form method="post" action="/gate-devices/{{ d.id }}/stop">{{ field(csrf) }}<button class="danger">{{ t('gate.stop') }}</button></form></div></li>{% endfor %}</ul>{% endif %}
+{% if allowed[g.method] %}<details class="box"{% if not g.devices %} open{% endif %}><summary>{{ t('gate.add') }}</summary><form class="stack" method="post" action="/gates/{{ g.industry_id }}">{{ field(csrf) }}<label for="kind">{{ t('gate.kind') }}</label><select id="kind" name="kind">{% for k in allowed[g.method] %}<option value="{{ k }}">{{ t('gate.kind_' ~ k) }}</option>{% endfor %}</select><label for="name">{{ t('gate.name') }}</label><input id="name" name="name" required maxlength="60"><button name="action" value="device">{{ t('gate.add') }}</button></form></details>{% endif %}
+<p><a class="back" href="/gates/{{ g.industry_id }}/people">{{ t('gate.people') }} →</a></p>{% endif %}
+{% if g.refused %}<h2>{{ t('gate.refused') }}</h2><p class="hint">{{ t('gate.refused_help') }}</p><ul class="list">{% for r in g.refused %}<li><b>{{ r.worker.full_name if r.worker else t('gate.number') ~ ' ' ~ r.refusal.number }}</b><p>{{ r.refusal.at | stamp }} · {{ t('error.' ~ r.refusal.reason) }}</p></li>{% endfor %}</ul>{% endif %}{% endif %}</div>
+{% endblock %}

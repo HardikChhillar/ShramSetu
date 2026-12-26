@@ -14,6 +14,7 @@
   <dt>{{ t('me.state') }}</dt><dd>{{ t('state.' ~ worker.home_state) }}</dd>{% endif %}
   <dt>{{ t('me.consent') }}</dt><dd>{{ consent.accepted_at | stamp }}</dd>
 </dl>
+{% if worker %}{% if skill_checked %}<p><span class="chip" data-status="ON_SITE">{{ t('skillcheck.PASSED') }}</span></p>{% endif %}<p><a class="back" href="/me/face">{{ t('face.title') }} →</a></p>{% endif %}
 {% if requests %}<h2>{{ t('me.requests') }}</h2>
 <ul class="list">{% for r in requests %}<li class="split"><div><b>{{ t('kind.' ~ r.kind) }}</b>{% if r.details %}<p>{{ r.details }}</p>{% endif %}{% if r.reply %}<p>→ {{ r.reply }}</p>{% endif %}</div><span class="chip">{{ t('request.' ~ r.status) }}</span></li>{% endfor %}</ul>{% endif %}
 <form class="stack" method="post" action="/me">{{ field(csrf) }}

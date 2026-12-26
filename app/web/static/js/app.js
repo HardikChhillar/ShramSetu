@@ -2,6 +2,8 @@ import { keepLive } from './live.js';
 import { setUpMove } from './move.js';
 import { setUpOutbox, setUpTicketForm } from './outbox.js';
 import { setUpPhoto } from './photo.js';
+import { setUpGate } from './gate.js';
+import { setUpVoice } from './voice.js';
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
@@ -51,6 +53,10 @@ if (waiting) setTimeout(() => location.reload(), Number(waiting.dataset.reload))
 const ticket = document.querySelector('#ticket-form[data-api]');
 if (ticket) setUpTicketForm(ticket);
 setUpOutbox();
+setUpVoice();
+
+const gate = document.querySelector('#gate');
+if (gate) setUpGate(gate);
 
 document.querySelector('#mark-rest')?.addEventListener('click', () => {
   const mark = document.querySelector('#rest-mark').value;

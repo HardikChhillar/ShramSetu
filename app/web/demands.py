@@ -22,6 +22,7 @@ from app.modules.demand.models import CORE_REASONS, FILLING, STATUSES, UNFINISHE
 from app.modules.demand.schemas import DemandInput, LineInput
 from app.modules.industries import service as industries
 from app.modules.payroll import service as payroll
+from app.modules.skillcheck import service as skillcheck
 from app.modules.workers import service as workers
 from app.modules.workers.rules import SKILLS, parse_date
 from app.web.account import go
@@ -229,6 +230,7 @@ def assign_page(
         n=line,
         people=people,
         picked=picked or [],
+        skilled=skillcheck.checked(session, people),
         q=q,
         start=allocation.first_day(demand, ist_date(now)),
         industry=industries.names(session)[demand.industry_id],

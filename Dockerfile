@@ -3,12 +3,16 @@ WORKDIR /srv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --frozen --no-dev
+# About 40 MB. A copy in the project folder is used if it is there.
+COPY scripts/get_models.py models* models/
+RUN python models/get_models.py models && rm models/get_models.py
 
 FROM python:3.12-slim-bookworm
 WORKDIR /srv
 RUN useradd --system --uid 10001 app
 COPY --from=build /srv/.venv /srv/.venv
 COPY . .
+COPY --from=build /srv/models /srv/models
 ENV PATH=/srv/.venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 RUN mkdir var && chown app var
 USER app

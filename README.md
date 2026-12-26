@@ -94,6 +94,30 @@ column is removed and reported, and the uploaded file is deleted once it has bee
 - A night shift belongs to the date it starts. One worker has one entry a day.
 - Days can be entered up to 62 days back. HR or our staff set up shifts under **Attendance**.
 
+## Attendance at the gate
+
+- Each company chooses under **Attendance at the gate** (`/gates`): by hand, by face, by fingerprint, or face and
+  fingerprint. HR, the area manager or an admin can change it; devices of another kind stop at once.
+- A punch only fills in the sheet. The first of a shift is IN, the last is OUT, a second touch within 5 minutes counts
+  as the same. Without a plan, the shift that starts nearest to the arrival is taken.
+- Punches that did not count are listed for HR for 7 days, so nobody silently loses a day.
+- **Tablet for faces**: add a device, open `/gate` on the tablet, type its key once. The camera works only over https
+  (or on localhost). Matching is in `app/integrations/faces.py`, with OpenCV and two open models that
+  `uv run python scripts/get_models.py` puts into `models/`; Docker does this by itself.
+- Our staff save a face on the worker's page, with the worker present and after reading out the notice. The worker
+  can delete it under **My information**. It is deleted 30 days after the last job ends, and when consent is taken back.
+- We keep 128 numbers per face, never the photo. They must not reach logs, exports or the audit log.
+- **Fingerprint machine**: use the gate number as the user number in the machine, then run
+  `python3 gate_bridge.py https://ADDRESS --serial SERIAL` on a computer beside it. It keeps punches while there is no network.
+  Any other program can send them to `POST /api/v1/gate/punches` with `Authorization: Bearer KEY`.
+
+## Skill check
+
+- A checked worker answers questions about their trade under **Skill check**. The area manager sees the answers and
+  decides; the points only help. It is never shown to companies and never changes a wage.
+- Questions are in `app/modules/skillcheck/questions.py`, UNVERIFIED until trade experts have read them.
+- Reading aloud and speaking use the phone's own voice. The microphone is allowed on this page only.
+
 ## Wages
 
 - One run per industry and month: DRAFT → SUBMITTED → APPROVED (locked). Payroll or an admin sends it,

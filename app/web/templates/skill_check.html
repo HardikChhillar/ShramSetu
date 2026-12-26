@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ w.full_name }} · {{ t('home.skill_checks') }}{% endblock %}
+{% block main %}
+{% set i = 1 if lang == 'hi' else 0 %}
+<div class="narrow stack"><p><a class="back" href="/skill-check">← {{ t('home.skill_checks') }}</a></p><div class="split"><h1>{{ w.full_name }}</h1><span class="chip">{{ t('skillcheck.' ~ c.status) }}</span></div>{{ problem(t, error) }}
+<p>{{ t('skill.' ~ c.skill) }} · <a class="back" href="/workers/{{ w.id }}">{{ w.code }}</a></p>{% if not verified %}<p class="box warn">{{ t('skillcheck.unverified') }}</p>{% endif %}
+<p>{{ t('skillcheck.points') }}: <b>{{ c.points }} / {{ c.out_of }}</b></p>
+<ul class="list">{% for q in choices %}{% set a = c.answers.get(q.key, '0') | int %}<li><b>{{ q.hi if i else q.en }}</b><p>{{ q.options[a][i] }}</p><span class="chip" data-status="{{ 'ON_SITE' if a == q.right else 'LATE' }}">{{ t('skillcheck.right') if a == q.right else t('skillcheck.wrong') }}</span>{% if a != q.right %}<p>{{ t('skillcheck.better') }}: {{ q.options[q.right][i] }}</p>{% endif %}</li>{% endfor %}{% for q in open %}<li><b>{{ q.hi if i else q.en }}</b><p class="words">{{ c.answers.get(q.key, '–') }}</p></li>{% endfor %}</ul>
+{% if c.status == 'SENT' %}<p>{{ t('skillcheck.decide_help') }}</p><form method="post">{{ field(csrf) }}<button class="primary wide" name="action" value="pass">{{ t('skillcheck.pass') }}</button></form>
+<form class="stack" method="post">{{ field(csrf) }}<label for="note">{{ t('skillcheck.why') }}</label><input id="note" name="note" required maxlength="300"><button name="action" value="not_yet">{{ t('skillcheck.not_yet') }}</button></form>{% elif c.note %}<p>{{ c.note }}</p>{% endif %}</div>
+{% endblock %}

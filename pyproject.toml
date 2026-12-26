@@ -16,6 +16,8 @@ dependencies = [
   "dramatiq>=1.17",
   "python-multipart>=0.0.18",
   "openpyxl>=3.1.5",
+  "opencv-python-headless>=4.10",
+  "numpy>=2",
 ]
 
 [dependency-groups]

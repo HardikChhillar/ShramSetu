@@ -662,3 +662,23 @@ def test_pages_in_both_languages(client: TestClient, small: Session, sms: Memory
                 response = client.get(path)
                 assert response.status_code == 200, path
                 assert len(response.content) < 200_000
+
+
+def test_the_day_wages_went_to_the_bank(client: TestClient, plant: Session) -> None:  # noqa: F811
+    fill_month(plant, MONTH)
+    run, today = run_of(plant, MONTH), ist_date(utcnow())
+    who = actor(plant, "payroll")
+    refused("run_moved_on", service.mark_sent, plant, who, run.id, today, utcnow())
+    plant.rollback()
+    run = lock_run(plant)
+    approved = ist_date(LATER)
+    for day in (None, approved - timedelta(days=1), approved + timedelta(days=2)):
+        refused("sent_day", service.mark_sent, plant, who, run.id, day, LATER + timedelta(days=1))
+        plant.rollback()
+    login(client, "worker")
+    assert "बैंक को भेजा गया" not in client.get("/my-pay").text
+    service.mark_sent(plant, who, run.id, approved, LATER + timedelta(days=1))
+    service.mark_sent(plant, who, run.id, approved, LATER + timedelta(days=1))
+    assert f"{approved:%d/%m/%Y}" in client.get("/my-pay").text
+    login(client, "hr")
+    assert post(client, f"/payroll/runs/{run.id}", action="sent", sent_on=str(approved)) == 403

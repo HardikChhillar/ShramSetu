@@ -8,6 +8,7 @@ Nothing here has been done yet, except what is ticked. The pilot area is Neemran
 - [ ] Approved privacy notice in Hindi and English. It must cover rooms and owners, insurance and scheme
       matching. Then raise `NOTICE_VERSION`
 - [ ] Minimum wages, EPF, ESIC and GST rates compared with the official pages and marked as checked
+- [ ] Consent text for attendance by face, and which gate each company wants
 - [ ] Labour-law consultant: overtime, leave, recoveries and skill classes
 - [ ] Accountant: SAC code, GST registration and invoice layout
 - [ ] Bank's file format for salary payments

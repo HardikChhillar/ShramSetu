@@ -14,6 +14,7 @@ from app.jobs import send_otp
 from app.modules.auth import accounts
 from app.modules.auth.deps import CurrentActor, Db, set_cookie
 from app.modules.auth.service import OTP_LIFE
+from app.modules.skillcheck import service as skillcheck
 from app.modules.workers import service
 from app.modules.workers.models import IDENTITY_KINDS, STATUSES
 from app.modules.workers.rules import HOME_STATES, MINIMUM_AGE, SKILLS
@@ -267,6 +268,7 @@ def worker_page(
         photo=service.photo_url(session, actor, worker, utcnow()),
         same=service.possible_duplicates(session, actor, worker),
         identity_kinds=IDENTITY_KINDS,
+        skill_checked=bool(skillcheck.checked(session, [worker])),
     )
 
 

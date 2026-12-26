@@ -116,6 +116,8 @@ def run_page(
         run=run,
         industry=industries.names(session)[run.industry_id],
         total=service.totals(session, run),
+        sent=service.sent_on(session, [run.id]).get(run.id),
+        today=ist_date(utcnow()),
         people=people[(page - 1) * service.PAGE : page * service.PAGE],
         page=page,
         pages=max(1, -(-len(people) // service.PAGE)),
@@ -141,6 +143,7 @@ def run_action(
     action: Text = "",
     version: Text = "",
     reason: Text = "",
+    sent_on: Text = "",
 ) -> Response:
     now = utcnow()
     try:
@@ -152,6 +155,8 @@ def run_action(
             service.approve(session, actor, run_id, number(version), now)
         elif action == "send_back":
             service.send_back(session, actor, run_id, reason)
+        elif action == "sent":
+            service.mark_sent(session, actor, run_id, parse_date(sent_on), now)
         else:
             raise AppError("request_failed")
     except AppError as exc:
@@ -322,7 +327,8 @@ def save_bank(
 def my_pay(request: Request, session: Db, actor: CurrentActor) -> HTMLResponse:
     slips = service.own_slips(session, actor)
     names = industries.names(session, {run.industry_id for _, run in slips})
-    return render(request, "my_pay.html", slips=slips, names=names)
+    sent = service.sent_on(session, {run.id for _, run in slips})
+    return render(request, "my_pay.html", slips=slips, names=names, sent=sent)
 
 
 @router.get("/my-pay/{run_id}")

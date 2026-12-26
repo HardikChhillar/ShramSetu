@@ -13,7 +13,7 @@
   <dt>{{ t('me.code') }}</dt><dd>{{ w.code }}</dd>
   <dt>{{ t('worker.phone') }}</dt><dd>{{ phone or '–' }}</dd>
   <dt>{{ t('worker.dob') }}</dt><dd>{{ w.date_of_birth.strftime('%d/%m/%Y') if w.date_of_birth else '–' }}</dd>
-  <dt>{{ t('me.skill') }}</dt><dd>{{ t('skill.' ~ w.skill) }}</dd>
+  <dt>{{ t('me.skill') }}</dt><dd>{{ t('skill.' ~ w.skill) }}{% if skill_checked %} <span class="chip" data-status="ON_SITE">{{ t('skillcheck.PASSED') }}</span>{% endif %}</dd>
   <dt>{{ t('me.state') }}</dt><dd>{{ t('state.' ~ w.home_state) }}</dd>
   <dt>{{ t('worker.area') }}</dt><dd>{{ area }}</dd>
   <dt>{{ t('worker.enrolled') }}</dt><dd>{{ w.enrolled_on.strftime('%d/%m/%Y') }}</dd>
@@ -31,7 +31,7 @@
   <label for="reason">{{ t('worker.reason') }}</label><input id="reason" name="reason" required maxlength="300">
   <button class="danger" name="action" value="reject">{{ t('worker.send_back') }}</button>
 </form>{% endif %}
-<div class="actions"><a class="button" href="/tickets/new?worker={{ w.id }}">{{ t('home.raise') }}</a>{% if not phone %}<a class="button" href="/workers/{{ w.id }}/phone">{{ t('worker.add_phone') }}</a>{% endif %}<a class="button" href="/properties">{{ t('place.give') }}</a><a class="button" href="/workers/{{ w.id }}/bank">{{ t('bank.title') }}</a><a class="button" href="/workers/{{ w.id }}/edit">{{ t('worker.edit') }}</a></div>
+<div class="actions"><a class="button" href="/tickets/new?worker={{ w.id }}">{{ t('home.raise') }}</a>{% if not phone %}<a class="button" href="/workers/{{ w.id }}/phone">{{ t('worker.add_phone') }}</a>{% endif %}<a class="button" href="/properties">{{ t('place.give') }}</a><a class="button" href="/workers/{{ w.id }}/bank">{{ t('bank.title') }}</a>{% if w.status == 'VERIFIED' %}<a class="button" href="/workers/{{ w.id }}/face">{{ t('face.title') }}</a>{% endif %}<a class="button" href="/workers/{{ w.id }}/edit">{{ t('worker.edit') }}</a></div>
 {% if not phone %}<p class="hint">{{ t('worker.no_phone') }}</p>{% endif %}
 </div>
 {% endblock %}
