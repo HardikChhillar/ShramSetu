@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('login.code_title') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<form class="narrow stack" method="post" action="/login/code">
+  <h1>{{ t('login.code_title') }}</h1>
+  <p>{{ t('login.code_help') }}</p>
+  {{ problem(t, error) }}{{ field(csrf) }}
+  <label for="code">{{ t('login.code') }}</label>
+  <input id="code" class="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus>
+  <button class="primary">{{ t('login.enter') }}</button>
+  <p><a class="back" href="/login">{{ t('login.again') }}</a></p>
+  {% if sample %}<p><a class="back" href="/dev/sms" target="_blank">{{ t('dev.inbox') }}</a></p>{% endif %}
+</form>
+{% endblock %}

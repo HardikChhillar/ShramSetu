@@ -1,0 +1,27 @@
+name: CI
+on: [push, pull_request]
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: {POSTGRES_USER: shramsetu, POSTGRES_PASSWORD: ci, POSTGRES_DB: shramsetu}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U shramsetu" --health-interval 2s --health-retries 30
+    env:
+      DATABASE_URL: postgresql+psycopg://shramsetu:ci@localhost:5432/shramsetu
+      SECRET_KEY: ci-only-not-a-real-secret-0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build .

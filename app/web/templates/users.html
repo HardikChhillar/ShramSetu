@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('home.users') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="heading"><h1>{{ t('home.users') }}</h1><a class="button primary" href="/admin/users/new">{{ t('users.add') }}</a></div>
+<form class="search" method="get">
+  <div><label for="q">{{ t('users.search') }}</label><input id="q" name="q" value="{{ q }}"></div>
+  <div><label for="role">{{ t('users.role') }}</label><select id="role" name="role"><option value="">{{ t('users.all') }}</option>{% for r in roles %}<option value="{{ r }}"{% if r == role %} selected{% endif %}>{{ t('role.' ~ r) }}</option>{% endfor %}</select></div>
+  <button>{{ t('users.find') }}</button>
+</form>
+{% if not users %}<p class="empty">{{ t('users.empty') }}</p>{% else %}
+<ul class="list">{% for u in users %}<li><a class="split" href="/admin/users/{{ u.id }}"><div><b>{{ u.full_name or '–' }}</b><p>{{ t('role.' ~ u.role) }} · {{ u.phone }}</p></div><span class="chip" data-status="{{ 'ON_SITE' if u.is_active else 'ABSENT' }}">{{ t('users.active') if u.is_active else t('users.inactive') }}</span></a></li>{% endfor %}</ul>{% endif %}
+<p class="pages">{% if page > 1 %}<a class="back" href="?{{ {'q': q, 'role': role, 'page': page - 1} | urlencode }}">← {{ t('page.previous') }}</a>{% endif %}{% if more %}<a class="back" href="?{{ {'q': q, 'role': role, 'page': page + 1} | urlencode }}">{{ t('page.next') }} →</a>{% endif %}</p>
+{% endblock %}

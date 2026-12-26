@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% from '_forms.html' import mark_text %}
+{% block title %}{{ d.work_date | day }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p><a class="back" href="/my-days?month={{ d.work_date.strftime('%Y-%m') }}">← {{ t('home.my_days') }}</a></p>
+<h1>{{ d.work_date | day }}</h1>{{ problem(t, error) }}
+<p>{{ industry }}{% if d.shift %} · {{ t('shift.' ~ d.shift.code) }}{% endif %}</p>
+<p class="box"><b>{{ mark_text(t, d.mark) if d.mark else t('mark.MISSING') }}</b></p>
+{% for c in d.corrections %}<p>{{ t('att.changed') }} {{ c.at | stamp }}: {{ c.reason }}</p>{% endfor %}
+{% if d.dispute %}<div class="box{% if d.dispute.status == 'OPEN' %} warn{% endif %}"><b>{{ t('dispute.you_said') }} {{ t('claim.' ~ d.dispute.claim) }}</b><p>{{ t('dispute.' ~ d.dispute.status) }}{% if d.dispute.reply %}: {{ d.dispute.reply }}{% endif %}</p>{% if d.dispute.status == 'REFUSED' %}<a class="button" href="/tickets/new?kind=WORK">{{ t('home.raise') }}</a>{% endif %}</div>
+{% elif d.problem %}<p>{{ t('error.' ~ d.problem) }}</p>
+{% else %}<form class="stack" method="post">{{ field(csrf) }}<h2>{{ t('dispute.wrong') }}</h2><fieldset><legend>{{ t('dispute.what') }}</legend>{% for c in claims %}<label><input type="radio" name="claim" value="{{ c }}" required> {{ t('claim.' ~ c) }}</label>{% endfor %}</fieldset><label for="note">{{ t('ticket.tell') }}</label><textarea id="note" name="note" rows="2" maxlength="1000"></textarea><button class="primary">{{ t('dispute.send') }}</button></form>{% endif %}</div>
+{% endblock %}

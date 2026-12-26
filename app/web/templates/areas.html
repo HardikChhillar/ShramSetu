@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('home.areas') }}</h1>
+<ul class="list">{% for a in areas %}<li class="split"><div><b>{{ a.name }}</b><p>{{ a.state }}</p></div><span>{{ a.code }}</span></li>{% endfor %}</ul>
+<form class="stack" method="post">{{ field(csrf) }}<h2>{{ t('areas.add') }}</h2>{{ problem(t, error) }}
+  <label for="name">{{ t('areas.name') }}</label><input id="name" name="name" required maxlength="120">
+  <label for="code">{{ t('areas.code') }}</label><input id="code" name="code" required maxlength="32" pattern="[A-Za-z0-9]+">
+  <label for="state">{{ t('areas.state') }}</label><select id="state" name="state">{% for s in states %}<option>{{ s }}</option>{% endfor %}</select>
+  <button class="primary">{{ t('areas.add') }}</button></form></div>
+{% endblock %}

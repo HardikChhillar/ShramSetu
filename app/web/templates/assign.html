@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('demand.assign') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack">
+<p><a class="back" href="/demands/{{ d.id }}">← {{ industry }}</a></p>
+<h1>{{ t('demand.assign') }}</h1>
+<p>{{ t('skill.' ~ n.skill) }} · {{ n.monthly_wage | rupees }} {{ t('job.month') }} · {{ t('demand.still') }} {{ n.quantity - n.filled }}</p>
+{{ problem(t, error) }}
+{% if not blocked %}
+<form class="search" method="get"><div><label for="q">{{ t('worker.find_by') }}</label><input id="q" name="q" type="search" maxlength="80" value="{{ q }}"></div><button>{{ t('users.find') }}</button></form>
+{% if not people %}<p class="empty">{{ t('assign.none') }}</p>{% else %}
+<form class="stack" method="post">{{ field(csrf) }}<label for="start_date">{{ t('demand.start') }}</label><input id="start_date" name="start_date" type="date" required value="{{ start }}">
+<ul class="list">{% for w in people %}<li><label class="check"><input type="checkbox" name="worker_ids" value="{{ w.id }}"{% if w.id in picked %} checked{% endif %}> <span><b>{{ w.full_name }}</b><br>{{ w.code }} · {{ t('skill.' ~ w.skill) }} · {{ t('state.' ~ w.home_state) }}</span></label></li>{% endfor %}</ul>
+<button class="primary">{{ t('assign.save') }}</button></form>{% endif %}{% endif %}
+</div>
+{% endblock %}

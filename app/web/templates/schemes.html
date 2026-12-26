@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field %}
+{% from '_schemes.html' import card %}
+{% block title %}{{ t('home.schemes') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('home.schemes') }}</h1><p class="box">{{ t('scheme.hint') }} {{ t('scheme.free') }}</p>
+{% if not (o.may or o.ask or o.other) %}<p class="empty">{{ t('scheme.none') }}</p>{% else %}
+{% if o.questions %}<form class="stack box" method="post">{{ field(csrf) }}<h2>{{ t('scheme.questions') }}</h2><p class="hint">{{ t('scheme.not_saved') }}</p>
+{% for q in o.questions %}<fieldset><legend>{{ t('ask.' ~ q) }}</legend><div class="choice">{% for value, word in (('yes', 'yes'), ('no', 'no'), ('', 'skip')) %}<label><input type="radio" name="{{ q }}" value="{{ value }}"{% if o.answers.get(q) == {'yes': true, 'no': false}.get(value) %} checked{% endif %}> {{ t('scheme.' ~ word) }}</label>{% endfor %}</div></fieldset>{% endfor %}
+<button class="primary">{{ t('scheme.show') }}</button></form>{% endif %}
+<h2>{{ t('scheme.may') }}</h2>{% if o.may %}<ul class="list">{% for m in o.may %}{{ card(t, lang, m) }}{% endfor %}</ul>{% else %}<p class="empty">{{ t('scheme.none_may') }}</p>{% endif %}
+{% if o.ask %}<h2>{{ t('scheme.ask') }}</h2><ul class="list">{% for m in o.ask %}{{ card(t, lang, m) }}{% endfor %}</ul>{% endif %}
+{% if o.other %}<details class="box"><summary>{{ t('scheme.other') }} ({{ o.other | length }})</summary><ul class="list">{% for m in o.other %}{{ card(t, lang, m) }}{% endfor %}</ul></details>{% endif %}
+<p><a class="back" href="/me">{{ t('scheme.correct') }}</a></p>{% endif %}</div>
+{% endblock %}

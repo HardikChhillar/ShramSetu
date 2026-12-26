@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% macro choice(name, label, options, prefix, chosen) %}<label for="{{ name }}">{{ t(label) }}</label><select id="{{ name }}" name="{{ name }}" required><option value="">{{ t('users.none') }}</option>{% for o in options %}<option value="{{ o }}"{% if o == chosen %} selected{% endif %}>{{ t(prefix ~ o) }}</option>{% endfor %}</select>{% endmacro %}
+{% block title %}{{ t('worker.edit' if editing else 'worker.new') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<form class="narrow stack" method="post" enctype="multipart/form-data">{{ field(csrf) }}
+  <h1>{{ t('worker.edit' if editing else 'worker.new') }}</h1>
+  {{ problem(t, error) }}
+  <label for="full_name">{{ t('me.name') }}</label><input id="full_name" name="full_name" required minlength="2" maxlength="160" autocomplete="off" value="{{ v.full_name }}">
+  <fieldset><legend>{{ t('worker.dob') }}</legend><div class="three">
+    {% for name, options in [('day', range(1, 32)), ('month', range(1, 13)), ('year', years)] %}<div><label for="{{ name }}">{{ t('worker.' ~ name) }}</label><select id="{{ name }}" name="{{ name }}" required><option value="">–</option>{% for o in options %}<option{% if o | string == v[name] %} selected{% endif %}>{{ o }}</option>{% endfor %}</select></div>{% endfor %}
+  </div></fieldset>
+  {{ choice('skill', 'me.skill', skills, 'skill.', v.skill) }}
+  {{ choice('home_state', 'me.state', states, 'state.', v.home_state) }}
+  <label for="area_id">{{ t('worker.area') }}</label><select id="area_id" name="area_id" required>{% if areas | length != 1 %}<option value="">{{ t('users.none') }}</option>{% endif %}{% for id, name in areas.items() %}<option value="{{ id }}"{% if id | string == v.area_id %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+  <label for="photo">{{ t('worker.photo_keep' if editing else 'worker.photo') }}</label><input id="photo" name="photo" type="file" accept="image/*" capture="user"{% if not editing %} required{% endif %}>
+  <canvas class="photo" id="photo-preview" hidden></canvas>
+  <button class="primary">{{ t('worker.save') }}</button>
+</form>
+{% endblock %}

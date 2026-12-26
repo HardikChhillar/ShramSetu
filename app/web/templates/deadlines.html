@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('home.deadlines') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<form class="narrow stack" method="post">{{ field(csrf) }}<h1>{{ t('home.deadlines') }}</h1><p>{{ t('deadline.help') }}</p>
+{% for category, h in hours.items() %}<label for="{{ category }}">{{ t('cat.' ~ category) }}</label><input id="{{ category }}" name="{{ category }}" type="number" min="1" max="720" required value="{{ h }}">{% endfor %}
+<button class="primary">{{ t('users.save') }}</button></form>
+{% endblock %}

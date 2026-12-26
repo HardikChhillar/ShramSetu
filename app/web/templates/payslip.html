@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% set s = x.payslip %}
+{% macro line(name, amount, strong=false) %}{% if amount or strong %}<div class="split{% if strong %} sum{% endif %}"><dt>{{ name }}</dt><dd>{{ amount | rupees }}</dd></div>{% endif %}{% endmacro %}
+{% block title %}{{ t('pay.slip') }} {{ x.run.month.strftime('%m/%Y') }} · {{ x.worker.full_name }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p class="no-print"><a class="back" href="{{ '/my-pay' if own else '/payroll/runs/' ~ x.run.id }}">← {{ t('home.my_pay') if own else x.industry }}</a></p>{{ problem(t, error) }}
+<h1>{{ t('pay.slip') }} {{ x.run.month.strftime('%m/%Y') }}</h1>
+<dl class="facts"><dt>{{ t('me.name') }}</dt><dd>{{ x.worker.full_name }}</dd><dt>{{ t('me.code') }}</dt><dd>{{ x.worker.code }}</dd><dt>{{ t('ticket.industry') }}</dt><dd>{{ x.industry }}</dd><dt>{{ t('pay.rate') }}</dt><dd>{{ s.monthly | rupees }}</dd></dl>
+<p class="box takehome"><span>{{ t('pay.net') }}</span><b>{{ s.net | rupees }}</b></p>
+<h2>{{ t('pay.days_title') }}</h2>
+<dl class="facts">{% for key, n in [('PRESENT', s.present), ('HALF_DAY', s.half_days), ('PAID_LEAVE', s.paid_leave), ('HOLIDAY', s.holidays), ('WEEKLY_OFF', s.weekly_offs), ('ABSENT', s.absent)] %}{% if n %}<dt>{{ t('mark.' ~ key) }}</dt><dd>{{ n }}</dd>{% endif %}{% endfor %}<dt>{{ t('pay.days') }}</dt><dd>{{ s.paid_days | hours }}</dd>{% if s.overtime_hours %}<dt>{{ t('att.overtime') }}</dt><dd>{{ s.overtime_hours | hours }}</dd>{% endif %}</dl>
+<h2>{{ t('pay.earned') }}</h2>
+<dl class="money">{{ line(t('pay.basic'), s.basic, true) }}{{ line(t('att.ot'), s.overtime_pay) }}{% for a in x.adjustments %}{% set more = [a.basic, 0] | max + [a.overtime, 0] | max %}{{ line(t('pay.arrears') ~ ' ' ~ a.month.strftime('%m/%Y'), more) }}{% endfor %}{{ line(t('pay.gross'), s.gross, true) }}</dl>
+{% if s.gross != s.net %}<h2>{{ t('pay.cut') }}</h2>
+<dl class="money">{{ line('EPF', s.epf) }}{{ line('ESIC', s.esic) }}{% for a in x.adjustments %}{% set less = [a.basic, 0] | min + [a.overtime, 0] | min %}{{ line(t('pay.recovered') ~ ' ' ~ a.month.strftime('%m/%Y'), -less) }}{% endfor %}{% if s.other %}{% for d in x.deductions %}{{ line(t('cut.' ~ d.kind) ~ ': ' ~ d.note, d.amount) }}{% endfor %}{% endif %}{{ line(t('pay.cut_total'), s.gross - s.net, true) }}</dl>{% endif %}
+{% if own %}<p class="hint">{{ t('pay.no_fee') }}</p><a class="button no-print" href="/tickets/new?kind=WAGES">{{ t('home.raise') }}</a>
+{% else %}<p>{{ t('pay.employer') }}: EPF {{ s.employer_epf | rupees }}, ESIC {{ s.employer_esic | rupees }}</p>
+{% if x.run.status == 'DRAFT' %}{% if x.deductions %}<h2>{{ t('pay.other') }}</h2><ul class="list">{% for d in x.deductions %}<li><form class="split" method="post">{{ field(csrf) }}<input type="hidden" name="kind" value="{{ d.kind }}"><div><b>{{ t('cut.' ~ d.kind) }} {{ d.amount | rupees }}</b><p>{{ d.note }}</p></div><button name="action" value="remove">{{ t('demand.remove') }}</button></form></li>{% endfor %}</ul>{% endif %}
+<details class="box"><summary>{{ t('pay.add_cut') }}</summary><form class="stack" method="post">{{ field(csrf) }}<p class="hint">{{ t('pay.cut_help') }}</p><label for="kind">{{ t('pay.cut_kind') }}</label><select id="kind" name="kind" required><option value="">{{ t('users.none') }}</option>{% for k in kinds %}<option value="{{ k }}">{{ t('cut.' ~ k) }}</option>{% endfor %}</select><label for="amount">{{ t('pay.amount') }}</label><input id="amount" name="amount" inputmode="decimal" required maxlength="12"><label for="note">{{ t('pay.cut_note') }}</label><input id="note" name="note" required maxlength="300"><button name="action" value="add">{{ t('users.save') }}</button></form></details>{% endif %}{% endif %}</div>
+{% endblock %}

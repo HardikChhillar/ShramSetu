@@ -1,0 +1,59 @@
+x-app: &app
+  build: .
+  image: shramsetu-app
+  volumes: ["files:/srv/var"]
+  environment: &env
+    APP_ENV: development
+    SAMPLE_DATA_ENABLED: "true"
+    DATABASE_URL: postgresql+psycopg://shramsetu:${POSTGRES_PASSWORD:?copy .env.example to .env}@db:5432/shramsetu
+    REDIS_URL: redis://redis:6379/0
+    SECRET_KEY: ${SECRET_KEY:?see .env.example}
+
+services:
+  db:
+    image: postgres:16-alpine
+    shm_size: 256m  # Docker gives 64 MB, too little for PostgreSQL under load
+    environment:
+      POSTGRES_USER: shramsetu
+      POSTGRES_DB: shramsetu
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shramsetu -d shramsetu"]
+      interval: 2s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
+  setup:
+    <<: *app
+    command: sh -c "alembic upgrade head && python -m app.sample.seed"
+    depends_on:
+      db: {condition: service_healthy}
+  web:
+    <<: *app
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+  worker:
+    <<: *app
+    command: dramatiq app.jobs --processes 1 --threads 2
+    depends_on:
+      setup: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+  clock:   # starts timed jobs: ticket deadlines, and sample punches in development
+    <<: *app
+    command: python -m app.scheduler
+    depends_on:
+      setup: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+
+volumes:
+  files:
+  pgdata:

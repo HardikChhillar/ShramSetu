@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('journey.title') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p><a class="back" href="/assignments">← {{ t('home.people') }}</a></p><h1>{{ t('journey.title') }}</h1><p>{{ t('journey.help') }}</p>
+{% if not people %}<p class="empty">{{ t('journey.none') }}</p>{% else %}<ul class="list">{% for w, days in people %}<li><a class="split" href="/workers/{{ w.id }}"><div><b>{{ w.full_name }}</b><p>{{ w.code }} · {{ w.home_state }}</p></div><span class="chip">{{ days }}</span></a></li>{% endfor %}</ul>{% endif %}
+<p class="pages">{% if page > 1 %}<a class="back" href="?page={{ page - 1 }}">← {{ t('page.previous') }}</a>{% endif %}{% if more %}<a class="back" href="?page={{ page + 1 }}">{{ t('page.next') }} →</a>{% endif %}</p></div>
+{% endblock %}

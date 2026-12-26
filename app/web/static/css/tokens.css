@@ -1,0 +1,22 @@
+:root {
+  color-scheme: light;
+  --ink: #18262a;
+  --ink-soft: #4b5c61;
+  --ground: #eef2f1;
+  --surface: #ffffff;
+  --line: #cbd6d4;
+  --brand: #17494d;
+  --on-brand: #ffffff;
+  --good: #1c6b3c;
+  --good-bg: #dcf0e2;
+  --warn: #7d4a00;
+  --warn-bg: #fdebc8;
+  --bad: #a02b1d;
+  --bad-bg: #fbe1dc;
+  --quiet-bg: #e3e9e8;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px;
+  --radius: 8px;
+  --touch: 48px;
+  --font: "Noto Sans", "Noto Sans Devanagari", Roboto, system-ui, "Kohinoor Devanagari", sans-serif;
+  --small: 0.875rem; --body: 1rem; --title: 1.125rem; --display: 1.625rem;
+}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('att.upload') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p><a class="back" href="/attendance?industry={{ chosen }}">← {{ t('home.attendance') }}</a></p><h1>{{ t('att.upload') }}</h1>
+{% if sent %}<p class="box" role="status">{{ t('att.sent') }} {{ sent }}</p>{% endif %}{{ problem(t, error) }}
+{% if problems %}<p>{{ t('att.problems') }} {{ count }}</p><ul class="list">{% for n, code in problems %}<li><b>{{ t('import.row') }} {{ n }}</b><p>{{ t('error.' ~ code) }}</p></li>{% endfor %}</ul>{% endif %}
+<form class="stack" method="post" enctype="multipart/form-data">{{ field(csrf) }}{% if names | length > 1 %}<label for="industry_id">{{ t('ticket.industry') }}</label><select id="industry_id" name="industry_id">{% for id, name in names.items() %}<option value="{{ id }}"{% if id == chosen %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>{% else %}<input type="hidden" name="industry_id" value="{{ chosen }}">{% endif %}
+<label for="file">{{ t('import.file') }}</label><input id="file" name="file" type="file" accept=".csv,.xlsx" required><p class="hint">{{ t('att.upload_help') }}</p><button class="primary">{{ t('att.upload_send') }}</button></form>
+<p><a class="back" href="/attendance/template.csv">{{ t('att.template') }}</a></p></div>
+{% endblock %}

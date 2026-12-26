@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('room.find') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p><a class="back" href="/stays">← {{ t('home.my_room') }}</a></p><h1>{{ t('room.find') }}</h1>
+<form class="search" method="get"><div><label for="rent">{{ t('room.max') }}</label><input id="rent" name="rent" inputmode="numeric" maxlength="8" value="{{ rent }}"></div><div><label for="guests">{{ t('room.who') }}</label><select id="guests" name="guests"><option value="">{{ t('worker.all') }}</option>{% for g in all_guests if g != 'ANY' %}<option value="{{ g }}"{% if g == guests %} selected{% endif %}>{{ t('guests.' ~ g) }}</option>{% endfor %}</select></div><button>{{ t('users.find') }}</button></form>
+{% if not offers %}<p class="empty">{{ t('room.none') }}</p>{% else %}<ul class="list">{% for p, from, free in offers %}<li><a class="split" href="/rooms/{{ p.id }}"><div><b>{{ p.name }}</b><p>{{ p.address }}</p><p>{{ t('guests.' ~ p.guests) }} · {{ t('room.free') }} {{ free }}</p></div><b class="amount">{{ from | rupees }}</b></a></li>{% endfor %}</ul>{% endif %}
+<p class="hint">{{ t('room.no_fee') }}</p>
+{% set keep = {'rent': rent, 'guests': guests} %}<p class="pages">{% if page > 1 %}<a class="back" href="?{{ dict(keep, page=page - 1) | urlencode }}">← {{ t('page.previous') }}</a>{% endif %}{% if more %}<a class="back" href="?{{ dict(keep, page=page + 1) | urlencode }}">{{ t('page.next') }} →</a>{% endif %}</p></div>
+{% endblock %}

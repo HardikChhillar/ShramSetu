@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('home.my_pay') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('home.my_pay') }}</h1>
+{% if not slips %}<p class="empty">{{ t('pay.no_slips') }}</p>{% else %}<ul class="list">{% for s, r in slips %}<li><a class="split" href="/my-pay/{{ r.id }}"><div><b>{{ r.month.strftime('%m/%Y') }}</b><p>{{ names[r.industry_id] }}</p></div><b class="amount">{{ s.net | rupees }}</b></a></li>{% endfor %}</ul>{% endif %}</div>
+{% endblock %}

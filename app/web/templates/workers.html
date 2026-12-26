@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% set mood = {'PENDING': 'LATE', 'VERIFIED': 'ON_SITE', 'REJECTED': 'ABSENT'} %}
+{% block title %}{{ t('home.workers') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="heading"><h1>{{ t('home.waiting') if chosen == 'PENDING' else t('home.workers') }}</h1><a class="button primary" href="/workers/enrol">{{ t('home.enrol') }}</a></div>
+<form class="search" method="get">
+  <div><label for="q">{{ t('worker.find_by') }}</label><input id="q" name="q" value="{{ q }}"></div>
+  <div><label for="status">{{ t('worker.status') }}</label><select id="status" name="status"><option value="">{{ t('worker.all') }}</option>{% for s in statuses %}<option value="{{ s }}"{% if s == chosen %} selected{% endif %}>{{ t('worker.' ~ s) }}</option>{% endfor %}</select></div>
+  <button>{{ t('users.find') }}</button>
+</form>
+{% if not workers %}<p class="empty">{{ t('worker.none') }}</p>{% else %}
+<ul class="list">{% for w in workers %}<li><a class="split" href="/workers/{{ w.id }}"><div><b>{{ w.full_name }}</b><p>{{ t('skill.' ~ w.skill) }} · {{ w.code }} · {{ areas[w.area_id] }}</p></div><span class="chip" data-status="{{ mood[w.status] }}">{{ t('worker.' ~ w.status) }}</span></a></li>{% endfor %}</ul>{% endif %}
+<p class="pages">{% if page > 1 %}<a class="back" href="?{{ {'q': q, 'status': chosen, 'page': page - 1} | urlencode }}">← {{ t('page.previous') }}</a>{% endif %}{% if more %}<a class="back" href="?{{ {'q': q, 'status': chosen, 'page': page + 1} | urlencode }}">{{ t('page.next') }} →</a>{% endif %}</p>
+{% endblock %}

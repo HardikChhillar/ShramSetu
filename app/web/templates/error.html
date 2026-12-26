@@ -1,0 +1,2 @@
+{% extends 'base.html' %}
+{% block main %}<div class="message"><h1>{{ t('error.title') }}</h1><p>{{ t('error.' ~ code) }}</p><p><a class="button primary" href="/">{{ t('error.home') }}</a></p></div>{% endblock %}

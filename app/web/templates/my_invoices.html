@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('home.invoices') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('home.invoices') }}</h1>
+{% if not invoices %}<p class="empty">{{ t('bill.none_yet') }}</p>{% else %}<ul class="list">{% for i in invoices %}<li><a class="split" href="/billing/invoices/{{ i.id }}"><div><b>{{ i.month.strftime('%m/%Y') }}</b><p>{{ i.number }}{% if i.credit_number %} · {{ t('bill.cancelled') }}{% endif %}</p></div><b class="amount">{{ i.total | rupees }}</b></a></li>{% endfor %}</ul>{% endif %}</div>
+{% endblock %}

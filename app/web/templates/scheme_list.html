@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% set mood = {'VERIFIED': 'ON_SITE', 'UNVERIFIED': 'LATE'} %}
+{% block title %}{{ t('home.schemes_admin') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('home.schemes_admin') }}</h1><p>{{ t('scheme.admin_help') }}</p><a class="button" href="/admin/schemes/new">{{ t('scheme.add') }}</a>
+{% if not found %}<p class="empty">{{ t('scheme.none') }}</p>{% else %}<ul class="list">{% for s in found %}{% set again = s.id in old and s.status == 'VERIFIED' %}<li><a class="split" href="/admin/schemes/{{ s.id }}"><div><b>{{ s['name_' ~ lang] }}</b>{% if s.checked_at %}<p>{{ t('scheme.checked') }}: {{ (s.checked_at | stamp)[:10] }}</p>{% endif %}</div><span class="chip" data-status="{{ 'LATE' if again else mood.get(s.status, '') }}">{{ t('scheme.OLD') if again else t('scheme.' ~ s.status) }}</span></a></li>{% endfor %}</ul>{% endif %}</div>
+{% endblock %}

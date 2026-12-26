@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('home.enrol') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<form class="narrow stack" method="post">{{ field(csrf) }}
+  <h1>{{ t('worker.add_phone') if worker else t('home.enrol') }}</h1>
+  {% if worker %}<p>{{ worker.full_name }} · {{ worker.code }}</p>{% endif %}
+  <p>{{ t('enrol.phone_help') }}</p>{{ problem(t, error) }}
+  <label for="phone">{{ t('worker.phone') }}</label><input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="16" autocomplete="off" required autofocus value="{{ phone }}">
+  <button class="primary">{{ t('login.send') }}</button>
+</form>
+{% endblock %}

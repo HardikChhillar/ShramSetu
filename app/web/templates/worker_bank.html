@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('bank.title') }} · {{ w.full_name }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p><a class="back" href="/workers/{{ w.id }}">← {{ w.full_name }}</a></p><h1>{{ t('bank.title') }}</h1>{{ problem(t, error) }}
+{% if not items %}<p class="empty">{{ t('bank.missing') }}</p>{% else %}<ul class="list">{% for b in items %}<li class="split"><div><b>{{ b.holder_name }}</b><p>···· {{ b.account_number[-4:] }} · {{ b.ifsc }}</p></div><span class="chip" data-status="{{ 'ON_SITE' if b.status == 'CHECKED' else 'LATE' }}">{{ t('bank.' ~ b.status) }}</span></li>{% endfor %}</ul>{% endif %}
+<form class="stack" method="post">{{ field(csrf) }}<h2>{{ t('bank.new') }}</h2><p class="hint">{{ t('bank.help') }}</p><label for="holder_name">{{ t('bank.holder') }}</label><input id="holder_name" name="holder_name" required maxlength="160" autocomplete="off"><label for="account_number">{{ t('bank.number') }}</label><input id="account_number" name="account_number" inputmode="numeric" required maxlength="24" autocomplete="off"><label for="account_again">{{ t('bank.again') }}</label><input id="account_again" name="account_again" inputmode="numeric" required maxlength="24" autocomplete="off"><label for="ifsc">IFSC</label><input id="ifsc" name="ifsc" required maxlength="11" autocomplete="off"><button class="primary">{{ t('users.save') }}</button></form></div>
+{% endblock %}

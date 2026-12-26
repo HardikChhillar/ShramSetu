@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% set mood = {'SUBMITTED': 'LATE', 'APPROVED': 'ON_SITE'} %}
+{% block title %}{{ industry }} · {{ run.month.strftime('%m/%Y') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p><a class="back" href="/payroll?month={{ run.month.strftime('%Y-%m') }}">← {{ t('home.wage_runs') }}</a></p>
+<div class="split"><h1>{{ industry }}</h1><span class="chip" data-status="{{ mood.get(run.status, '') }}">{{ t('run.' ~ run.status) }}</span></div>
+<p>{{ run.month.strftime('%m/%Y') }}{% if run.submitted_by %} · {{ t('pay.sent_by') }} {{ staff[run.submitted_by] }}{% endif %}{% if run.approved_by %} · {{ t('pay.approved_by') }} {{ staff[run.approved_by] }}{% endif %}</p>
+{{ problem(t, error) }}{% if run.note %}<p class="box warn">{{ run.note }}</p>{% endif %}
+{% if total %}<dl class="facts"><dt>{{ t('pay.people') }}</dt><dd>{{ total.people }}</dd><dt>{{ t('pay.gross') }}</dt><dd>{{ total.gross | rupees }}</dd><dt>EPF</dt><dd>{{ total.epf | rupees }}</dd><dt>ESIC</dt><dd>{{ total.esic | rupees }}</dd><dt>{{ t('pay.recovered_total') }}</dt><dd>{{ total.recovered | rupees }}</dd><dt>{{ t('pay.other') }}</dt><dd>{{ total.other | rupees }}</dd><dt><b>{{ t('pay.net') }}</b></dt><dd><b>{{ total.net | rupees }}</b></dd><dt>{{ t('pay.employer') }}</dt><dd>{{ (total.employer_epf + total.employer_esic) | rupees }}</dd></dl>{% endif %}
+{% if run.problems and run.status != 'APPROVED' %}<h2>{{ t('pay.problems') }}</h2><ul class="list">{% for p in run.problems %}<li><div class="split"><div>{% if p.worker_id %}<b>{{ named[p.worker_id].full_name }}</b><p>{{ named[p.worker_id].code }}</p>{% endif %}<p>{{ t('problem.' ~ p.code) }}</p></div><span class="chip" data-status="{{ 'ABSENT' if p.blocks else 'LATE' }}">{{ p.count }}</span></div></li>{% endfor %}</ul>{% endif %}
+{% if run.status == 'DRAFT' %}<form class="stack" method="post">{{ field(csrf) }}<input type="hidden" name="version" value="{{ run.version }}">{% if run.calculated_at and not run.blocked %}<button class="primary" name="action" value="submit">{{ t('pay.submit') }}</button>{% endif %}<button name="action" value="calculate">{{ t('pay.calculate') }}</button></form>
+{% elif run.status == 'SUBMITTED' %}{% if run.submitted_by != actor.user_id %}<form method="post">{{ field(csrf) }}<input type="hidden" name="version" value="{{ run.version }}"><button class="primary wide" name="action" value="approve">{{ t('pay.approve') }}</button></form>{% else %}<p class="box">{{ t('error.own_run') }}</p>{% endif %}
+<details class="box"><summary>{{ t('worker.send_back') }}</summary><form class="stack" method="post">{{ field(csrf) }}<label for="reason">{{ t('assign.reason') }}</label><input id="reason" name="reason" required maxlength="300"><button name="action" value="send_back">{{ t('worker.send_back') }}</button></form></details>
+{% else %}<p class="hint">{{ t('pay.locked') }}</p><form class="stack" method="post" action="/payroll/runs/{{ run.id }}/bank-file">{{ field(csrf) }}<button class="primary">{{ t('pay.bank_file') }}</button></form><p><a class="button" href="/billing/runs/{{ run.id }}">{{ t('bill.title') }}</a></p>{% endif %}
+{% if no_bank %}<p class="box warn">{{ t('pay.no_bank') }} {{ no_bank }}</p>{% endif %}
+{% if people %}<p><a class="back" href="/payroll/runs/{{ run.id }}/register.csv">{{ t('pay.register') }}</a></p>
+<h2>{{ t('pay.slips') }}</h2><ul class="list">{% for w, s in people %}<li><a class="split" href="/payroll/runs/{{ run.id }}/{{ w.id }}"><div><b>{{ w.full_name }}</b><p>{{ w.code }} · {{ t('pay.days') }} {{ s.paid_days | hours }}</p></div><span class="amount">{{ s.net | rupees }}</span></a></li>{% endfor %}</ul>{% endif %}
+{% if pages > 1 %}<p class="pages">{% if page > 1 %}<a class="back" href="?page={{ page - 1 }}">← {{ t('page.previous') }}</a>{% endif %}<span>{{ page }} / {{ pages }}</span>{% if page < pages %}<a class="back" href="?page={{ page + 1 }}">{{ t('page.next') }} →</a>{% endif %}</p>{% endif %}</div>
+{% endblock %}

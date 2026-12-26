@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% from '_forms.html' import line_fields, core_fields %}
+{% block title %}{{ t('home.new_demand') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<form class="narrow stack" method="post">{{ field(csrf) }}<input type="hidden" name="client_key" value="{{ client_key }}"><h1>{{ t('home.new_demand') }}</h1>{{ problem(t, error) }}
+  {% if actor.role != 'hr' %}<label for="industry_id">{{ t('ticket.industry') }}</label><select id="industry_id" name="industry_id" required><option value="">{{ t('users.none') }}</option>{% for id, name in industries.items() %}<option value="{{ id }}"{% if id == v.industry_id %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>{% endif %}
+  {{ line_fields(t, skills, v.line) }}
+  <label for="start_date">{{ t('demand.start') }}</label><input id="start_date" name="start_date" type="date" min="{{ today }}" required value="{{ v.start_date or '' }}">
+  <label for="end_date">{{ t('demand.end') }}</label><input id="end_date" name="end_date" type="date" min="{{ today }}" value="{{ v.end_date or '' }}">
+  {{ core_fields(t, reasons, v) }}
+  <label for="note">{{ t('demand.note') }}</label><textarea id="note" name="note" rows="2" maxlength="2000">{{ v.note }}</textarea>
+  <button class="primary">{{ t('demand.next') }}</button><p class="hint">{{ t('demand.next_help') }}</p></form>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% from '_forms.html' import counts, mark_text %}
+{% set mood = {'SUBMITTED': 'LATE', 'APPROVED': 'ON_SITE', 'SENT_BACK': 'ABSENT'} %}
+{% macro person(r) %}<li><div class="split"><div><b>{{ r.worker.full_name }}</b><p>{{ r.worker.code }} · {{ t('skill.' ~ r.worker.skill) }}</p>{% if r.in_at %}<p>{{ t('people.in') }} {{ r.in_at | ist }}{% if r.out_at %} · {{ t('people.out') }} {{ r.out_at | ist }}{% endif %}</p>{% endif %}</div>{% if approved %}<a href="/attendance/day/{{ r.worker.id }}/{{ s.work_date }}">{{ mark_text(t, r.mark) if r.mark else '–' }}</a>{% endif %}</div>
+{% if not approved %}<div class="mark"><select name="m-{{ r.worker.id }}" aria-label="{{ t('home.attendance') }}: {{ r.worker.full_name }}"{% if not r.extra %} data-mark{% endif %}><option value="">{{ t('mark.NONE') }}</option>{% for m in marks %}<option value="{{ m }}"{% if r.mark and r.mark.status == m %} selected{% endif %}>{{ t('mark.' ~ m) }}</option>{% endfor %}</select><input name="o-{{ r.worker.id }}" type="number" inputmode="decimal" min="0" max="12" step="0.5" placeholder="{{ t('att.hours') }}" aria-label="{{ t('att.overtime') }}: {{ r.worker.full_name }}" value="{{ r.mark.overtime | hours if r.mark and r.mark.overtime else '' }}"></div>{% endif %}</li>{% endmacro %}
+{% block title %}{{ t('shift.' ~ s.shift.code) }} · {{ s.industry }}{% endblock %}
+{% block main %}
+<div class="narrow stack">
+<p><a class="back" href="{{ '/attendance/queue' if can_approve else '/attendance?industry=' ~ s.shift.industry_id ~ '&day=' ~ s.work_date }}">← {{ t('att.queue') if can_approve else t('home.attendance') }}</a></p>
+<div class="split"><h1>{{ s.industry }}</h1>{% if s.sheet %}<span class="chip" data-status="{{ mood[s.sheet.status] }}">{{ t('sheet.' ~ s.sheet.status) }}</span>{% endif %}</div>
+<p>{{ t('shift.' ~ s.shift.code) }}, {{ s.starts_at | ist }}–{{ s.ends_at | ist }}, {{ s.work_date | day }}</p>
+{{ problem(t, error) }}
+{% if s.sheet and s.sheet.note %}<p class="box warn">{{ s.sheet.note }}</p>{% endif %}
+{% if s.totals %}<p>{{ counts(t, marks, s.totals) }}</p>{% endif %}
+{% if s.unmarked and s.sheet %}<p class="box warn">{{ t('att.unmarked') }} {{ s.unmarked }}</p>{% endif %}
+{% if can_approve %}<form method="post">{{ field(csrf) }}<input type="hidden" name="sheet" value="{{ s.sheet.id }}"><input type="hidden" name="version" value="{{ s.sheet.version }}"><button class="primary wide" name="action" value="approve">{{ t('att.approve') }}</button></form>
+<details class="box"><summary>{{ t('worker.send_back') }}</summary><form class="stack" method="post">{{ field(csrf) }}<input type="hidden" name="sheet" value="{{ s.sheet.id }}"><input type="hidden" name="version" value="{{ s.sheet.version }}"><label for="reason">{{ t('demand.back_reason') }}</label><input id="reason" name="reason" required maxlength="300"><button name="action" value="send_back">{{ t('worker.send_back') }}</button></form></details>{% endif %}
+{% if not started %}<p class="empty">{{ t('error.day_not_started') }}</p>
+{% elif not s.rows %}<p class="empty">{{ t('att.nobody') }}</p>
+{% else %}{% if approved %}<p class="hint">{{ t('att.locked') }}</p>{% endif %}
+{% set main = s.rows | rejectattr('extra') | list %}{% set extra = s.rows | selectattr('extra') | list %}
+<form class="stack" method="post" action="?page={{ s.page }}">{{ field(csrf) }}
+{% if not approved %}{% if main | selectattr('suggested') | list %}<p class="hint">{{ t('att.suggested') }}</p>{% endif %}<div class="mark rest"><select id="rest-mark" aria-label="{{ t('att.rest') }}">{% for m in marks %}<option value="{{ m }}">{{ t('mark.' ~ m) }}</option>{% endfor %}</select><button type="button" id="mark-rest">{{ t('att.rest') }}</button></div><p class="hint">{{ t('att.rest_help') }}</p>{% endif %}
+{% if main %}<ul class="list">{% for r in main %}{{ person(r) }}{% endfor %}</ul>{% endif %}
+{% if extra %}<details class="box"{% if not main %} open{% endif %}><summary>{{ t('att.extra') }}</summary><ul class="list">{% for r in extra %}{{ person(r) }}{% endfor %}</ul></details>{% endif %}
+{% if not approved %}<button class="{{ '' if can_approve else 'primary' }}" name="action" value="send">{{ t('att.send') if s.page == s.pages else t('att.send_next') }}</button>{% endif %}</form>{% endif %}
+{% if s.pages > 1 %}<p class="pages">{% if s.page > 1 %}<a class="back" href="?page={{ s.page - 1 }}">← {{ t('page.previous') }}</a>{% endif %}<span>{{ s.page }} / {{ s.pages }}</span>{% if s.page < s.pages %}<a class="back" href="?page={{ s.page + 1 }}">{{ t('page.next') }} →</a>{% endif %}</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ b.filename }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"{% if b.status in ['UPLOADED', 'IMPORTING'] %} data-reload="2000"{% endif %}>
+<p><a class="back" href="/admin/imports">← {{ t('home.imports') }}</a></p>
+<h1>{{ b.filename }}</h1><p>{{ t('import.' ~ b.kind) }} <span class="chip" role="status">{{ t('import.' ~ b.status) }}</span></p>
+{% if b.error %}<p class="problem" role="alert">{{ t('error.' ~ b.error) }} {{ b.error_detail or '' }}</p>{% endif %}
+{% if counts %}<dl class="totals">{% for s in ['VALID', 'WARNING', 'ERROR', 'IMPORTED'] %}<div><dt>{{ t('import.' ~ s) }}</dt><dd>{{ counts.get(s, 0) }}</dd></div>{% endfor %}</dl>{% endif %}
+{% if b.status == 'CHECKED' and (counts.VALID or counts.WARNING) %}
+<form class="stack" method="post">{{ field(csrf) }}
+  {% if counts.WARNING %}<label class="check"><input type="checkbox" name="include_warnings" value="true"> {{ t('import.with_warnings') }}</label>{% endif %}
+  {% if b.kind == 'worker' %}<label class="check"><input type="checkbox" name="already_checked" value="true"> {{ t('import.already') }}</label>{% endif %}
+  <button class="primary">{{ t('import.start') }}</button>
+</form>{% endif %}
+{% if problems %}<p><a class="button" href="/admin/imports/{{ b.id }}/report.csv">{{ t('import.report') }}</a></p>
+<h2>{{ t('import.first') }}</h2>
+<ul class="list">{% for r in problems %}<li><div class="split"><b>{{ t('import.row') }} {{ r.number }}: {{ r.data.full_name or r.data.name or r.data.worker_code or '–' }}</b><span class="chip" data-status="{{ 'ABSENT' if r.status == 'ERROR' else 'LATE' }}">{{ t('import.' ~ r.status) }}</span></div><p>{% for p in r.problems %}{{ t('error.' ~ p) }} {% endfor %}</p></li>{% endfor %}</ul>{% endif %}
+{% if b.status in ['UPLOADED', 'IMPORTING'] %}<form method="post" action="/admin/imports/{{ b.id }}/again">{{ field(csrf) }}<button>{{ t('import.again') }}</button></form>
+{% elif b.status != 'DELETED' %}<form class="stack" method="post" action="/admin/imports/{{ b.id }}/delete">{{ field(csrf) }}<button class="danger">{{ t('import.delete') }}</button><p class="hint">{{ t('import.delete_help') }}</p></form>{% endif %}
+</div>
+{% endblock %}

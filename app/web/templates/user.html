@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block main %}
+<form class="narrow stack" method="post">{{ field(csrf) }}
+  <p><a class="back" href="/admin/users">← {{ t('home.users') }}</a></p>
+  <h1>{{ t('users.edit') if user_id else t('users.add') }}</h1>
+  {{ problem(t, error) }}
+  <label for="full_name">{{ t('me.name') }}</label><input id="full_name" name="full_name" required minlength="2" maxlength="160" value="{{ v.full_name }}">
+  <label for="phone">{{ t('login.phone') }}</label><input id="phone" name="phone" type="tel" required maxlength="16" value="{{ v.phone }}">
+  <label for="role">{{ t('users.role') }}</label><select id="role" name="role" required>{% if not v.role %}<option value="">{{ t('users.none') }}</option>{% endif %}{% for r in roles %}<option value="{{ r }}"{% if r == v.role %} selected{% endif %}>{{ t('role.' ~ r) }}</option>{% endfor %}</select>
+  {% if v.role != 'worker' %}
+  <fieldset><legend>{{ t('users.areas') }}</legend>{% for a in areas %}<label><input type="checkbox" name="area_ids" value="{{ a.id }}"{% if a.id in v.area_ids %} checked{% endif %}> {{ a.name }}</label>{% endfor %}</fieldset>
+  <label for="industry_id">{{ t('users.industry') }}</label><select id="industry_id" name="industry_id"><option value="">{{ t('users.none') }}</option>{% for id, name in industries.items() %}<option value="{{ id }}"{% if id == v.industry_id %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+  {% endif %}
+  <label class="check"><input type="checkbox" name="is_active" value="true"{% if v.is_active %} checked{% endif %}> {{ t('users.active') }}</label>
+  <button class="primary">{{ t('users.save') }}</button>
+</form>
+{% endblock %}

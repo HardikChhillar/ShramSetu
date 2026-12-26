@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('home.imports') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('home.imports') }}</h1>
+<form class="stack" method="post" enctype="multipart/form-data">{{ field(csrf) }}{{ problem(t, error) }}
+  <fieldset><legend>{{ t('import.kind') }}</legend>{% for k in kinds %}<label><input type="radio" name="kind" value="{{ k }}" required> {{ t('import.' ~ k) }}</label>{% endfor %}</fieldset>
+  <label for="file">{{ t('import.file') }}</label><input id="file" name="file" type="file" accept=".csv,.xlsx" required>
+  <button class="primary">{{ t('import.upload') }}</button><p class="hint">{{ t('import.upload_help') }}</p>
+</form>
+<div><h2>{{ t('import.templates') }}</h2>{% for k in kinds %}<p><a class="back" href="/admin/imports/template/{{ k }}.csv">{{ t('import.' ~ k) }} (.csv)</a></p>{% endfor %}</div>
+{% if batches %}<h2>{{ t('import.before') }}</h2>
+<ul class="list">{% for b in batches %}<li><a class="split" href="/admin/imports/{{ b.id }}"><div><b>{{ b.filename }}</b><p>{{ t('import.' ~ b.kind) }} · {{ b.created_at | stamp }}</p></div><span class="chip">{{ t('import.' ~ b.status) }}</span></a></li>{% endfor %}</ul>{% endif %}</div>
+{% endblock %}

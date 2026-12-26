@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('home.disputes') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('home.disputes') }}</h1><p><a class="back" href="?answered={{ 'false' if answered else 'true' }}">{{ t('dispute.show_open') if answered else t('dispute.show_answered') }}</a></p>
+{% if not items %}<p class="empty">{{ t('dispute.none') }}</p>{% else %}<ul class="list">{% for d in items %}<li><a class="split" href="/attendance/day/{{ d.worker_id }}/{{ d.work_date }}"><div><b>{{ people[d.worker_id].full_name }}</b><p>{{ d.work_date | day }} · {{ names[d.industry_id] }}</p><p>{{ t('dispute.says') }} {{ t('claim.' ~ d.claim) }}</p></div><span class="chip" data-status="{{ {'OPEN': 'LATE', 'ACCEPTED': 'ON_SITE'}.get(d.status) }}">{{ t('dispute.' ~ d.status) }}</span></a></li>{% endfor %}</ul>{% endif %}
+<p class="pages">{% if page > 1 %}<a class="back" href="?answered={{ 'true' if answered else 'false' }}&amp;page={{ page - 1 }}">← {{ t('page.previous') }}</a>{% endif %}{% if more %}<a class="back" href="?answered={{ 'true' if answered else 'false' }}&amp;page={{ page + 1 }}">{{ t('page.next') }} →</a>{% endif %}</p></div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}{% from '_bill.html' import lines %}
+{% set staff = actor.role in ('admin', 'payroll') %}
+{% block title %}{{ i.number }} · {{ i.buyer_name }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p class="no-print"><a class="back" href="{{ '/billing?month=' ~ i.month.strftime('%Y-%m') if staff else '/invoices' }}">← {{ t('home.invoices') }}</a></p>{{ problem(t, error) }}
+{% if sample %}<p class="box warn">{{ t('bill.sample') }}</p>{% endif %}
+{% if i.credit_number %}<div class="box warn"><b>{{ t('bill.credit') }} {{ i.credit_number }}</b><p>{{ i.credited_on | day }} · {{ t('bill.credit_text') }} {{ i.total | rupees }}</p><p>{{ i.credit_reason }}</p>{% if i.credit_irn %}<p class="long">IRN {{ i.credit_irn }}</p>{% endif %}</div>{% endif %}
+{% if i.needs_irn and not i.irn %}<p class="box warn">{{ t('bill.irn_first') }}</p>{% elif i.needs_irn and i.credit_number and not i.credit_irn and staff %}<p class="box warn">{{ t('bill.irn_credit') }}</p>{% endif %}
+<h1>{{ t('bill.tax_invoice') }}</h1>
+<dl class="facts"><dt>{{ t('bill.number') }}</dt><dd><b>{{ i.number }}</b></dd><dt>{{ t('bill.date') }}</dt><dd>{{ i.issued_on | day }}</dd><dt>{{ t('bill.for') }}</dt><dd>{{ t('bill.service') }}, {{ i.month.strftime('%m/%Y') }}</dd><dt>SAC</dt><dd>{{ i.sac }}</dd>
+<dt>{{ t('bill.from') }}</dt><dd><b>{{ i.seller_name }}</b><br>{{ i.seller_address }}<br>GSTIN {{ i.seller_gstin }}</dd><dt>{{ t('bill.to') }}</dt><dd><b>{{ i.buyer_name }}</b><br>{{ i.buyer_address }}<br>GSTIN {{ i.buyer_gstin }}</dd><dt>{{ t('bill.supply') }}</dt><dd>{{ supply }} ({{ i.buyer_gstin[:2] }})</dd><dt>{{ t('bill.reverse') }}</dt><dd>{{ t('bill.no') }}</dd></dl>
+{{ lines(t, i, i.margin_percent, i.worker_fee, i.gst_percent) }}
+{% if i.irn %}<p class="long">IRN {{ i.irn }}</p>{% endif %}<p>{{ t('bill.signature') }} {{ i.seller_name }}</p>
+<p class="hint no-print">{{ t('bill.print') }}</p><p class="no-print"><a class="back" href="/billing/invoices/{{ i.id }}/workers.csv">{{ t('bill.workers') }}</a></p>
+{% if staff %}{% if not i.irn or (i.credit_number and not i.credit_irn) %}<details class="box no-print"><summary>{{ t('bill.add_irn') }}</summary><form class="stack" method="post">{{ field(csrf) }}<label for="irn">{{ t('bill.irn_credit_label') if i.irn else t('bill.irn_label') }}</label><input id="irn" name="irn" required maxlength="80" autocomplete="off"><button name="action" value="irn">{{ t('users.save') }}</button></form></details>{% endif %}
+{% if actor.role == 'admin' and not i.credit_number %}<details class="box no-print"><summary>{{ t('bill.cancel') }}</summary><form class="stack" method="post">{{ field(csrf) }}<p class="hint">{{ t('bill.cancel_help') }}</p><label for="reason">{{ t('assign.reason') }}</label><input id="reason" name="reason" required maxlength="300"><button class="danger" name="action" value="cancel">{{ t('bill.cancel') }}</button></form></details>{% endif %}
+{% if i.credit_number %}<p class="no-print"><a class="button" href="/billing/runs/{{ i.run_id }}">{{ t('bill.again') }}</a></p>{% endif %}{% endif %}</div>
+{% endblock %}

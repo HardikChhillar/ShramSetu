@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('home.breaches') }}</h1>
+{% if not items %}<p>{{ t('breach.empty') }}</p>{% else %}
+<ul class="list">{% for b in items %}<li><b>{{ b.found_on.strftime('%d/%m/%Y') }}</b><p>{{ b.description }}</p>{% if b.people_affected is not none %}<p>{{ t('breach.people') }}: {{ b.people_affected }}</p>{% endif %}
+{% for who, at, done, mark in [('board', b.board_informed_at, 'breach.board', 'breach.mark_board'), ('people', b.people_informed_at, 'breach.people_told', 'breach.mark_people')] %}{% if at %}<p>{{ t(done) }}: {{ at | stamp }}</p>{% else %}<form method="post" action="/admin/breaches/{{ b.id }}/informed">{{ field(csrf) }}<button name="who" value="{{ who }}">{{ t(mark) }}</button></form>{% endif %}{% endfor %}</li>{% endfor %}</ul>{% endif %}
+<form class="stack" method="post">{{ field(csrf) }}<h2>{{ t('breach.add') }}</h2>
+  <label for="found_on">{{ t('breach.found') }}</label><input id="found_on" name="found_on" type="date" required max="{{ today }}" value="{{ today }}">
+  <label for="description">{{ t('breach.what') }}</label><textarea id="description" name="description" rows="4" required></textarea>
+  <label for="affected">{{ t('breach.people') }}</label><input id="affected" name="people" inputmode="numeric" pattern="[0-9]{0,9}" maxlength="9">
+  <button class="primary">{{ t('breach.add') }}</button></form></div>
+{% endblock %}

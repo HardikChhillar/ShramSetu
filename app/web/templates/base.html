@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17494d">
+  <title>{% block title %}{{ t('app.name') }}{% endblock %}</title>
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+  {% if actor %}<meta name="user" content="{{ actor.user_id }}">{% endif %}
+  <meta name="csrf" content="{{ csrf }}">
+  <script type="module" src="/static/js/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">{{ t('app.name') }}</a>
+    {% set other = 'hi' if lang == 'en' else 'en' %}
+    <a class="lang" lang="{{ other }}" href="/lang/{{ other }}?next={{ (request.url.path ~ ('?' ~ request.url.query if request.url.query else '')) | urlencode }}">{{ t('lang.switch') }}</a>
+    {% if actor %}<form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="plain">{{ t('nav.logout') }}</button></form>{% endif %}
+  </header>
+  <div class="outbox" id="outbox" role="status" hidden data-waiting="{{ t('outbox.waiting') }}" data-sent="{{ t('outbox.sent') }}" data-problem="{{ t('outbox.problem') }}" data-open="{{ t('outbox.open') }}" data-logout="{{ t('outbox.logout') }}"></div>
+  <main>{% block main %}{% endblock %}</main>
+</body>
+</html>

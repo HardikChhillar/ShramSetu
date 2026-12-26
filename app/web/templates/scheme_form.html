@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% macro ticks(name, options, prefix) %}<details class="box"{% if v[name] %} open{% endif %}><summary>{{ t('scheme.' ~ name) }}{% if v[name] %} ({{ v[name] | length }}){% endif %}</summary><fieldset><legend class="unseen">{{ t('scheme.' ~ name) }}</legend>{% for x in options %}<label><input type="checkbox" name="{{ name }}" value="{{ x }}"{% if x in v[name] %} checked{% endif %}> {{ t(prefix ~ x) }}</label>{% endfor %}</fieldset></details>{% endmacro %}
+{% set title = s['name_' ~ lang] if s else t('scheme.add') %}{% set dirty = s and version != s.version or error and error != 'scheme_confirm' %}
+{% block title %}{{ title }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p><a class="back" href="/admin/schemes">← {{ t('home.schemes_admin') }}</a></p><h1>{{ title }}</h1>
+{% if s %}<p><span class="chip" data-status="{{ 'ON_SITE' if s.status == 'VERIFIED' and not old else 'LATE' if s.status != 'STOPPED' else '' }}">{{ t('scheme.OLD') if old and s.status == 'VERIFIED' else t('scheme.' ~ s.status) }}</span></p>{% if s.checked_at %}<p class="hint">{{ t('scheme.checked') }}: {{ s.checked_at | stamp }} · {{ checker }}</p>{% endif %}{% endif %}
+{{ problem(t, error) }}
+{% if s and not dirty %}<form class="stack box" method="post" action="/admin/schemes/{{ s.id }}/verify">{{ field(csrf) }}<input type="hidden" name="version" value="{{ s.version }}"><h2>{{ t('scheme.check') }}</h2><p><a class="back" href="{{ s.source_url }}" rel="noopener noreferrer" target="_blank">{{ t('scheme.source') }} ↗</a></p><fieldset><label><input type="checkbox" name="confirmed" value="yes" required> {{ t('scheme.confirm') }}</label></fieldset><button class="primary">{{ t('scheme.verify') }}</button></form>{% endif %}
+<form class="stack" method="post" action="{{ '/admin/schemes/' ~ s.id if s else '/admin/schemes/new' }}">{{ field(csrf) }}{% if s %}<input type="hidden" name="version" value="{{ version }}"><h2>{{ t('scheme.edit') }}</h2>{% endif %}
+{% for code in ('en', 'hi') %}<label for="name_{{ code }}">{{ t('scheme.name_' ~ code) }}</label><input id="name_{{ code }}" name="name_{{ code }}" lang="{{ code }}" required maxlength="120" value="{{ v['name_' ~ code] }}"><label for="help_{{ code }}">{{ t('scheme.help_' ~ code) }}</label><textarea id="help_{{ code }}" name="help_{{ code }}" lang="{{ code }}" rows="4" required maxlength="600">{{ v['help_' ~ code] }}</textarea><label for="papers_{{ code }}">{{ t('scheme.papers_' ~ code) }}</label><textarea id="papers_{{ code }}" name="papers_{{ code }}" lang="{{ code }}" rows="4" required maxlength="600">{{ v['papers_' ~ code] }}</textarea>{% endfor %}
+<label for="source_url">{{ t('scheme.source_url') }}</label><input id="source_url" name="source_url" type="url" required maxlength="500" value="{{ v.source_url }}">
+<h2>{{ t('scheme.rules') }}</h2>
+<label for="min_age">{{ t('scheme.min_age') }}</label><input id="min_age" name="min_age" inputmode="numeric" maxlength="3" value="{{ v.min_age }}"><label for="max_age">{{ t('scheme.max_age') }}</label><input id="max_age" name="max_age" inputmode="numeric" maxlength="3" value="{{ v.max_age }}"><label for="max_wage">{{ t('scheme.max_wage') }}</label><input id="max_wage" name="max_wage" inputmode="decimal" maxlength="12" value="{{ v.max_wage }}">
+{{ ticks('home_states', home_states, 'state.') }}{{ ticks('work_states', work_states, 'state.') }}{{ ticks('skills', skills, 'skill.') }}{{ ticks('asks', asks, 'rule.') }}
+{% if s %}<p class="hint">{{ t('scheme.save_help') }}</p>{% endif %}<button{% if not s %} class="primary"{% endif %}>{{ t('users.save') }}</button></form>
+{% if s and s.status != 'STOPPED' %}<form method="post" action="/admin/schemes/{{ s.id }}/stop">{{ field(csrf) }}<button class="danger">{{ t('scheme.stop') }}</button></form>{% endif %}</div>
+{% endblock %}

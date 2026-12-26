@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block main %}
+<h1>{{ t('home.audit') }}</h1>
+{% if not rows %}<p class="empty">{{ t('audit.empty') }}</p>{% else %}
+<ul class="list">{% for r, name in rows %}<li><div class="split"><b>{{ name or t('audit.system') }}</b><span class="stamp">{{ r.at | stamp }}</span></div><p><code>{{ r.action }} {{ r.entity }} {{ r.entity_id }}</code></p>
+{% if r.changes %}<p class="changes">{% for k, c in r.changes.items() %}{{ k }}: {% if r.action == 'update' %}{{ c[0] if c[0] is not none else '–' }} → {{ c[1] if c[1] is not none else '–' }}{% else %}{{ c }}{% endif %}{{ '; ' if not loop.last }}{% endfor %}</p>{% endif %}</li>{% endfor %}</ul>
+{% if following %}<p class="pages"><a class="back" href="?before={{ following }}">{{ t('page.next') }} →</a></p>{% endif %}{% endif %}
+{% endblock %}

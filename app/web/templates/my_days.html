@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% set mood = {'PRESENT': 'ON_SITE', 'HALF_DAY': 'LATE', 'ABSENT': 'ABSENT', 'PAID_LEAVE': 'EXPECTED'} %}
+{% block title %}{{ t('home.my_days') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('home.my_days') }}</h1>
+<p class="pages"><a class="back" href="?month={{ before }}">← {{ t('att.month_before') }}</a><b>{{ m.first.strftime('%m/%Y') }}</b>{% if after %}<a class="back" href="?month={{ after }}">{{ t('att.month_after') }} →</a>{% else %}<span></span>{% endif %}</p>
+<dl class="totals"><div><dt>{{ t('att.worked') }}</dt><dd>{{ m.worked | hours }}</dd></div><div><dt>{{ t('att.overtime') }}</dt><dd>{{ m.overtime | hours }}</dd></div></dl>
+{% if not m.days %}<p class="empty">{{ t('att.no_days') }}</p>{% else %}<p>{{ t('att.tap') }}</p>
+<ul class="list">{% for x in m.days %}<li><a class="split" href="/my-days/{{ x.work_date }}"><div><b>{{ x.work_date | day }}</b><p>{{ t('week.' ~ x.work_date.weekday()) }}{% if x.mark and x.mark.overtime %} · {{ t('att.ot') }} {{ x.mark.overtime | hours }}{% endif %}</p>{% if x.mark and not x.approved %}<p>{{ t('sheet.waiting') }}</p>{% endif %}{% if x.dispute %}<p>{{ t('dispute.' ~ x.dispute.status) }}</p>{% endif %}</div><span class="chip"{% if x.mark %} data-status="{{ mood[x.mark.status] }}"{% endif %}>{{ t('mark.' ~ (x.mark.status if x.mark else 'MISSING')) }}</span></a></li>{% endfor %}</ul>{% endif %}</div>
+{% endblock %}

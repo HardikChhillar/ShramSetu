@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% set mood = {'PENDING': 'LATE', 'VERIFIED': 'ON_SITE', 'REJECTED': 'ABSENT'} %}
+{% block title %}{{ w.full_name }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack">
+<p><a class="back" href="/workers{% if w.status == 'PENDING' %}?status=PENDING{% endif %}">← {{ t('home.waiting') if w.status == 'PENDING' else t('home.workers') }}</a></p>
+<div class="split"><h1>{{ w.full_name }}</h1><span class="chip" data-status="{{ mood[w.status] }}">{{ t('worker.' ~ w.status) }}</span></div>
+{{ problem(t, error) }}
+{% if photo %}<img class="photo" src="{{ photo }}" alt="{{ w.full_name }}" width="160" height="160">{% endif %}
+{% if w.status_reason %}<p>{{ w.status_reason }}</p>{% endif %}
+<dl class="facts">
+  <dt>{{ t('me.code') }}</dt><dd>{{ w.code }}</dd>
+  <dt>{{ t('worker.phone') }}</dt><dd>{{ phone or '–' }}</dd>
+  <dt>{{ t('worker.dob') }}</dt><dd>{{ w.date_of_birth.strftime('%d/%m/%Y') if w.date_of_birth else '–' }}</dd>
+  <dt>{{ t('me.skill') }}</dt><dd>{{ t('skill.' ~ w.skill) }}</dd>
+  <dt>{{ t('me.state') }}</dt><dd>{{ t('state.' ~ w.home_state) }}</dd>
+  <dt>{{ t('worker.area') }}</dt><dd>{{ area }}</dd>
+  <dt>{{ t('worker.enrolled') }}</dt><dd>{{ w.enrolled_on.strftime('%d/%m/%Y') }}</dd>
+  {% if w.identity_kind %}<dt>{{ t('worker.identity') }}</dt><dd>{{ t('identity.' ~ w.identity_kind) }}{% if w.aadhaar_last4 %} ···· {{ w.aadhaar_last4 }}{% endif %}</dd>{% endif %}
+</dl>
+<p><a class="back" href="/insurance/new?worker={{ w.code }}">{{ t('ins.add_for') }}</a></p>
+{% if same %}<div class="box warn"><b>{{ t('worker.same') }}</b><ul>{% for o in same %}<li><a class="back" href="/workers/{{ o.id }}">{{ o.full_name }} · {{ o.code }}</a></li>{% endfor %}</ul></div>{% endif %}
+{% if w.status == 'PENDING' %}
+<form class="stack" method="post">{{ field(csrf) }}<h2>{{ t('worker.check') }}</h2>
+  <label for="identity_kind">{{ t('worker.identity') }}</label><select id="identity_kind" name="identity_kind" required><option value="">{{ t('users.none') }}</option>{% for k in identity_kinds %}<option value="{{ k }}">{{ t('identity.' ~ k) }}</option>{% endfor %}</select>
+  <label for="aadhaar_last4">{{ t('worker.last4') }}</label><input id="aadhaar_last4" name="aadhaar_last4" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"><p class="hint">{{ t('worker.last4_help') }}</p>
+  <button class="primary" name="action" value="approve">{{ t('worker.approve') }}</button>
+</form>
+<form class="stack" method="post">{{ field(csrf) }}
+  <label for="reason">{{ t('worker.reason') }}</label><input id="reason" name="reason" required maxlength="300">
+  <button class="danger" name="action" value="reject">{{ t('worker.send_back') }}</button>
+</form>{% endif %}
+<div class="actions"><a class="button" href="/tickets/new?worker={{ w.id }}">{{ t('home.raise') }}</a>{% if not phone %}<a class="button" href="/workers/{{ w.id }}/phone">{{ t('worker.add_phone') }}</a>{% endif %}<a class="button" href="/properties">{{ t('place.give') }}</a><a class="button" href="/workers/{{ w.id }}/bank">{{ t('bank.title') }}</a><a class="button" href="/workers/{{ w.id }}/edit">{{ t('worker.edit') }}</a></div>
+{% if not phone %}<p class="hint">{{ t('worker.no_phone') }}</p>{% endif %}
+</div>
+{% endblock %}

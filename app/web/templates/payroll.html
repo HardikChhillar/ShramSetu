@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% set mood = {'SUBMITTED': 'LATE', 'APPROVED': 'ON_SITE'} %}
+{% block title %}{{ t('home.wage_runs') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('home.wage_runs') }}</h1>
+<p class="pages"><a class="back" href="?month={{ before }}">← {{ t('att.month_before') }}</a><b>{{ month.strftime('%m/%Y') }}</b>{% if after %}<a class="back" href="?month={{ after }}">{{ t('att.month_after') }} →</a>{% else %}<span></span>{% endif %}</p>
+{% if done %}<p class="box" role="status">{{ t('pay.done') }} {{ done }}</p>{% endif %}{% if error %}{% if done %}<p>{{ t('pay.some_left') }}</p>{% endif %}{{ problem(t, error) }}{% endif %}
+{% if not over %}<p class="empty">{{ t('error.month_not_over') }}</p>{% else %}
+<form class="stack" method="post" action="/payroll">{{ field(csrf) }}<input type="hidden" name="month" value="{{ month.strftime('%Y-%m') }}"><button class="{{ '' if can_submit or can_approve else 'primary' }}" name="action" value="start">{{ t('pay.start') if not runs else t('pay.start_again') }}</button><p class="hint">{{ t('pay.start_help') }}</p></form>
+{% if waiting %}<p class="box warn" role="status">{{ t('pay.calculating') }} {{ waiting }}. <a href="?month={{ month.strftime('%Y-%m') }}">{{ t('pay.refresh') }}</a></p>{% endif %}
+{% if not runs %}<p class="empty">{{ t('pay.none') }}</p>{% else %}<form class="stack" method="post" action="/payroll">{{ field(csrf) }}<input type="hidden" name="month" value="{{ month.strftime('%Y-%m') }}">
+{% if can_submit or can_approve %}<button type="button" id="tick-all">{{ t('pay.tick_all') }}</button>{% endif %}<ul class="list">{% for r in runs %}{% set sum = totals.get(r.id) %}<li class="pick">{% if r.id in can_submit or r.id in can_approve %}<input type="checkbox" name="runs" value="{{ r.id }}:{{ r.version }}" aria-label="{{ names[r.industry_id] }}">{% endif %}<a class="split" href="/payroll/runs/{{ r.id }}"><div><b>{{ names[r.industry_id] }}</b>{% if sum %}<p>{{ sum.people }} {{ t('demand.people') }} · {{ sum.net | rupees }}</p>{% endif %}{% if r.note %}<p>{{ r.note }}</p>{% endif %}</div>{% if r.status == 'DRAFT' and r.blocked and r.calculated_at %}<span class="chip" data-status="ABSENT">{{ t('run.BLOCKED') }}</span>{% else %}<span class="chip" data-status="{{ mood.get(r.status, '') }}">{{ t('run.' ~ r.status) }}</span>{% endif %}</a></li>{% endfor %}</ul>
+{% if can_approve %}<button class="primary" name="action" value="approve">{{ t('pay.approve_chosen') }}</button>{% endif %}{% if can_submit %}<button class="{{ '' if can_approve else 'primary' }}" name="action" value="submit">{{ t('pay.submit_chosen') }}</button>{% endif %}</form>{% endif %}{% endif %}</div>
+{% endblock %}

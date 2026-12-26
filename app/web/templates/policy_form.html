@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% set title = t('ins.add') if mode == 'new' else t('ins.renew') if mode == 'renew' else t('ins.edit') %}
+{% block title %}{{ title }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<form class="narrow stack" method="post" action="{{ '/insurance/' ~ o.policy.id ~ '/' ~ mode if o else '/insurance/new' }}">{{ field(csrf) }}<p><a class="back" href="{{ '/insurance/' ~ o.policy.id if o else '/insurance' }}">← {{ t('ins.back') }}</a></p><h1>{{ title }}</h1>{{ problem(t, error) }}
+{% if o %}<p>{{ t('ins.covers') }}: <b>{{ o.worker or o.industry or t('ins.covers_COMPANY') }}</b></p>{% else %}<p class="hint">{{ t('ins.help') }}</p>
+<fieldset><legend>{{ t('ins.covers') }}</legend>{% for c in covers %}<label><input type="radio" name="covers" value="{{ c }}" required{% if v.covers == c %} checked{% endif %}> {{ t('ins.covers_' ~ c) }}</label>{% endfor %}</fieldset>
+<div class="stack only-industry"><label for="industry_id">{{ t('ins.industry') }}</label><select id="industry_id" name="industry_id"><option value="">{{ t('users.none') }}</option>{% for id, name in industries.items() %}<option value="{{ id }}"{% if v.industry_id == id | string %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
+<div class="stack only-worker"><label for="worker_code">{{ t('ins.worker') }}</label><input id="worker_code" name="worker_code" maxlength="32" autocomplete="off" autocapitalize="characters" value="{{ v.worker_code }}"></div>{% endif %}
+<label for="kind">{{ t('ins.kind') }}</label><select id="kind" name="kind" required><option value="">{{ t('users.none') }}</option>{% for k in kinds %}<option value="{{ k }}"{% if v.kind == k %} selected{% endif %}>{{ t('policy.' ~ k) }}</option>{% endfor %}</select>
+<label for="insurer">{{ t('ins.insurer') }}</label><input id="insurer" name="insurer" required maxlength="120" value="{{ v.insurer }}">
+<label for="number">{{ t('ins.number') }}</label><input id="number" name="number" required maxlength="40" autocomplete="off" value="{{ v.number }}">
+<label for="claim_phone">{{ t('ins.phone') }}</label><input id="claim_phone" name="claim_phone" type="tel" maxlength="20" value="{{ v.claim_phone }}">
+<label for="valid_from">{{ t('ins.from') }}</label><input id="valid_from" name="valid_from" type="date" required value="{{ v.valid_from }}">
+<label for="valid_to">{{ t('ins.to') }}</label><input id="valid_to" name="valid_to" type="date" required value="{{ v.valid_to }}">
+<button class="primary">{{ t('users.save') }}</button></form>
+{% endblock %}

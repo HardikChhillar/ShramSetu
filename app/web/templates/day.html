@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% from '_forms.html' import mark_fields, mark_text %}
+{% set now = d.mark.status if d.mark else '' %}{% set hours = d.mark.overtime | hours if d.mark and d.mark.overtime else '' %}
+{% macro where() %}{% if not d.mark %}<label for="shift_id">{{ t('att.shift') }}</label><select id="shift_id" name="shift_id" required>{% for x in missing %}<option value="{{ x.id }}">{{ t('shift.' ~ x.code) }}</option>{% endfor %}</select>{% endif %}{% endmacro %}
+{% block title %}{{ w.full_name }}, {{ d.work_date | day }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack">{% if staff %}<p><a class="back" href="/disputes">← {{ t('home.disputes') }}</a></p>{% endif %}
+<h1>{{ w.full_name }}</h1>{{ problem(t, error) }}
+<dl class="facts"><dt>{{ t('me.code') }}</dt><dd>{{ w.code }}</dd><dt>{{ t('att.day') }}</dt><dd>{{ d.work_date | day }}</dd><dt>{{ t('ticket.industry') }}</dt><dd>{{ industry }}</dd>{% if d.shift %}<dt>{{ t('att.shift') }}</dt><dd><a href="/attendance/{{ d.shift.id }}/{{ d.work_date }}">{{ t('shift.' ~ d.shift.code) }}</a></dd>{% endif %}<dt>{{ t('home.attendance') }}</dt><dd>{{ mark_text(t, d.mark) if d.mark else t('mark.MISSING') }}{% if d.mark and not approved %} ({{ t('sheet.' ~ d.sheet.status) }}){% endif %}</dd></dl>
+{% if d.dispute %}<div class="box{% if d.dispute.status == 'OPEN' %} warn{% endif %}"><b>{{ t('dispute.says') }} {{ t('claim.' ~ d.dispute.claim) }}</b>{% if d.dispute.note %}<p class="words">{{ d.dispute.note }}</p>{% endif %}<p>{{ t('dispute.' ~ d.dispute.status) }}{% if d.dispute.reply %}: {{ d.dispute.reply }}{% endif %}</p></div>{% endif %}
+{% if d.corrections %}<h2>{{ t('att.corrections') }}</h2><ul class="list">{% for c in d.corrections %}<li><div class="split"><b>{% if c.old_status %}{{ t('mark.' ~ c.old_status) }}{% if c.old_overtime %} · {{ t('att.ot') }} {{ c.old_overtime | hours }}{% endif %}{% else %}{{ t('mark.MISSING') }}{% endif %} → {{ mark_text(t, c) }}</b><span class="stamp">{{ c.at | stamp }}</span></div><p>{{ c.reason }}</p>{% if staff %}<p>{{ who[c.actor_user_id] }}</p>{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if staff and d.dispute and d.dispute.status == 'OPEN' %}
+{% if can_change %}<form class="stack" method="post">{{ field(csrf) }}<h2>{{ t('dispute.accept') }}</h2>{{ where() }}{{ mark_fields(t, marks, d.dispute.claim if d.dispute.claim != 'OVERTIME' else now, hours) }}<label for="yes">{{ t('ticket.answer') }}</label><input id="yes" name="reason" required maxlength="300"><button class="primary" name="action" value="accept">{{ t('dispute.accept') }}</button></form>{% else %}<p class="box warn">{{ t('att.not_yet') }}</p>{% endif %}
+<form class="stack" method="post">{{ field(csrf) }}<h2>{{ t('dispute.refuse') }}</h2><label for="no">{{ t('ticket.answer') }}</label><input id="no" name="reason" required maxlength="300"><button class="danger" name="action" value="refuse">{{ t('dispute.refuse') }}</button></form>
+{% elif can_change %}<details class="box"><summary>{{ t('att.correct') }}</summary><form class="stack" method="post">{{ field(csrf) }}{{ where() }}{{ mark_fields(t, marks, now, hours) }}<label for="reason">{{ t('assign.reason') }}</label><input id="reason" name="reason" required maxlength="300"><p class="hint">{{ t('att.correct_help') }}</p><button name="action" value="correct">{{ t('att.correct') }}</button></form></details>{% endif %}
+</div>
+{% endblock %}

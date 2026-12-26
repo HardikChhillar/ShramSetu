@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('home.industries') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="heading"><h1>{{ t('home.industries') }}</h1><a class="button" href="/admin/imports">{{ t('home.imports') }}</a></div>
+{% if not industries %}<p class="empty">{{ t('industries.empty') }}</p>{% else %}<ul class="list">{% for i in industries %}<li class="split"><div><b>{{ i.name }}</b><p>{{ areas[i.area_id] }}</p></div><span>{{ i.code }}</span></li>{% endfor %}</ul>{% endif %}
+{% endblock %}

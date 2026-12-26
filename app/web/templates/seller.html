@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('seller.title') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p><a class="back" href="/billing">← {{ t('home.invoices') }}</a></p><h1>{{ t('seller.title') }}</h1><p>{{ t('seller.help') }}</p>
+<form class="stack" method="post">{{ field(csrf) }}{{ problem(t, error) }}<label for="legal_name">{{ t('terms.legal_name') }}</label><input id="legal_name" name="legal_name" required maxlength="160" value="{{ v.legal_name if v else '' }}">
+<label for="address">{{ t('terms.address') }}</label><textarea id="address" name="address" rows="3" required maxlength="300">{{ v.address if v else '' }}</textarea>
+<label for="gstin">GSTIN</label><input id="gstin" name="gstin" required maxlength="20" autocomplete="off" autocapitalize="characters" value="{{ v.gstin if v else '' }}">
+<label for="sac">{{ t('seller.sac') }}</label><input id="sac" name="sac" inputmode="numeric" required maxlength="6" value="{{ v.sac if v else '' }}"><p class="hint">{{ t('seller.sac_help') }}</p>
+<label class="check"><input type="checkbox" name="needs_irn" value="yes"{% if not v or v.needs_irn %} checked{% endif %}> {{ t('seller.irn') }}</label><p class="hint">{{ t('seller.irn_help') }}</p>
+<button class="primary">{{ t('users.save') }}</button></form></div>
+{% endblock %}

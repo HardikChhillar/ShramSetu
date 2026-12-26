@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from '_figures.html' import figures %}
+{% macro lines(items, base) %}<ul class="list">{% for r in items %}<li><a class="split" href="{{ base }}{{ r.id }}"><div><b>{{ r.name }}</b><p>{{ t('fig.at_work') }} {{ r.people | count }} · {{ t('fig.attendance') }} {% if r.percent is none %}–{% else %}{{ r.percent | count }}%{% endif %}</p></div><div class="marks">{% if r.places %}<span class="chip" data-status="LATE">{{ t('over.places') }} {{ r.places | count }}</span>{% endif %}{% if r.late %}<span class="chip" data-status="ABSENT">{{ t('over.late') }} {{ r.late | count }}</span>{% endif %}</div></a></li>{% endfor %}</ul>{% endmacro %}
+{% block title %}{{ t('over.title') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<p><a class="back" href="/">← {{ t('app.home') }}</a></p><div class="heading"><h1>{{ t('over.title') }}</h1><p class="live">{{ as_of | stamp }}</p></div>
+{% if areas | length > 1 %}<form class="filter" method="get"><label for="area">{{ t('worker.area') }}</label><select id="area" name="area"><option value="">{{ t('over.all_areas') }}</option>{% for id, name in areas.items() %}<option value="{{ id }}"{% if id == area %} selected{% endif %}>{{ name }}</option>{% endfor %}</select><button>{{ t('over.show') }}</button></form>{% endif %}
+{{ figures(t, o.figures) }}
+{% if actor.role in ('admin', 'payroll') %}<p class="hint">{{ t('over.money_help') }}</p>{% endif %}
+{% if actor.role != 'payroll' %}<section class="part" id="days"><h2>{{ t('over.days') }}</h2><p class="hint">{{ t('over.days_help') }}</p>
+<table class="trend"><thead class="unseen"><tr><th>{{ t('over.day') }}</th><th>{{ t('fig.attendance') }}</th><th></th></tr></thead><tbody>{% for d in o.days %}<tr><th scope="row">{{ d.day.strftime('%d/%m') }}</th><td>{% if d.percent is none %}–{% else %}{{ d.percent | count }}%{% endif %}</td><td class="bar" aria-hidden="true">{% if d.percent is not none %}<progress max="100" value="{{ d.percent }}"></progress>{% endif %}</td><td class="hint">{% if d.due %}{{ d.worked | count }} / {{ d.due | count }}{% endif %}</td></tr>{% endfor %}</tbody></table></section>{% endif %}
+{% if o.months %}<section class="part"><h2>{{ t('over.months') }}</h2><ul class="list">{% for m in o.months %}<li><b>{{ m.month.strftime('%m/%Y') }}</b><dl class="facts"><dt>{{ t('over.paid') }}</dt><dd>{{ m.people | count }}</dd><dt>{{ t('over.gross') }}</dt><dd>{{ m.gross | short(t) }}</dd><dt>{{ t('over.net') }}</dt><dd>{{ m.net | short(t) }}</dd><dt>{{ t('over.invoiced') }}</dt><dd>{{ m.invoiced | short(t) }} ({{ m.invoices | count }})</dd><dt>{{ t('over.own') }}</dt><dd>{{ m.own | short(t) }}</dd></dl></li>{% endfor %}</ul></section>{% endif %}
+{% if o.areas | length > 1 %}<section class="part"><h2>{{ t('over.areas') }}</h2>{{ lines(o.areas, '/overview?area=') }}</section>{% endif %}
+{% if actor.role in ('admin', 'area_manager') %}<section class="part" id="industries"><h2>{{ t('over.industries') }}</h2>
+{% set keep = {'area': area or '', 'sort': sort} %}<nav class="tabs" aria-label="{{ t('over.sort') }}">{% for s in sorts %}<a href="?{{ dict(keep, sort=s) | urlencode }}#industries"{% if s == sort %} aria-current="page"{% endif %}>{{ t('sort.' ~ s) }}</a>{% endfor %}</nav>
+{% if rows %}{{ lines(rows, '/shifts?industry=') }}{% else %}<p class="empty">{{ t('over.none') }}</p>{% endif %}
+<p class="pages">{% if page > 1 %}<a class="back" href="?{{ dict(keep, page=page - 1) | urlencode }}#industries">← {{ t('page.previous') }}</a>{% endif %}{% if more %}<a class="back" href="?{{ dict(keep, page=page + 1) | urlencode }}#industries">{{ t('page.next') }} →</a>{% endif %}</p></section>{% endif %}
+{% endblock %}

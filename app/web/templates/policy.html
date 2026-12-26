@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field %}
+{% set p = o.policy %}{% set mood = {'ACTIVE': 'ON_SITE', 'ENDING': 'LATE', 'ENDED': 'ABSENT'} %}
+{% block title %}{{ t('policy.' ~ p.kind) }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p><a class="back" href="/insurance">← {{ t('ins.back') }}</a></p><div class="split"><h1>{{ t('policy.' ~ p.kind) }}</h1><span class="chip" data-status="{{ mood.get(o.state, '') }}">{{ t('ins.' ~ o.state) }}</span></div>
+<dl class="facts"><dt>{{ t('ins.covers') }}</dt><dd>{% if o.worker %}<a href="/workers/{{ p.worker_id }}">{{ o.worker }} · {{ o.worker_code }}</a>{% else %}{{ o.industry or t('ins.covers_COMPANY') }}{% endif %}</dd><dt>{{ t('ins.insurer') }}</dt><dd>{{ p.insurer }}</dd><dt>{{ t('ins.number') }}</dt><dd>{{ p.number }}</dd><dt>{{ t('ins.phone') }}</dt><dd>{{ p.claim_phone or '–' }}</dd><dt>{{ t('ins.from') }}</dt><dd>{{ p.valid_from | day }}</dd><dt>{{ t('ins.to') }}</dt><dd>{{ p.valid_to | day }}</dd></dl>
+{% if o.renewed_by %}<p><a class="back" href="/insurance/{{ o.renewed_by }}">{{ t('ins.next') }} →</a></p>{% endif %}
+{% if not can %}<p class="hint">{{ t('ins.read_only') }}</p>{% elif not p.stopped %}{% if not o.renewed_by %}<a class="button primary" href="/insurance/{{ p.id }}/renew">{{ t('ins.renew') }}</a>{% endif %}<a class="button" href="/insurance/{{ p.id }}/edit">{{ t('ins.edit') }}</a>
+<details class="box"><summary>{{ t('ins.stop') }}</summary><form class="stack" method="post" action="/insurance/{{ p.id }}/stop">{{ field(csrf) }}<p>{{ t('ins.stop_help') }}</p><button class="danger">{{ t('ins.stop') }}</button></form></details>{% endif %}</div>
+{% endblock %}

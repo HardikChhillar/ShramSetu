@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% set mood = {'RESOLVED': 'ON_SITE', 'OPEN': 'LATE'} %}
+{% set staff = actor.role in ['admin', 'area_manager'] %}
+{% macro act(action, label, style='') %}<form method="post">{{ field(csrf) }}<button class="wide {{ style }}" name="action" value="{{ action }}">{{ t(label) }}</button></form>{% endmacro %}
+{% block title %}{{ t('ticket.number') }} {{ k.id }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack">
+<p><a class="back" href="/tickets">← {{ t('home.tickets') }}</a></p>
+<h1>{{ t('cat.' ~ k.category) }}</h1>
+<div class="marks start"><span class="chip" data-status="{{ mood.get(k.status) }}">{{ t('st.' ~ k.status) }}</span>{% if overdue and actor.role != 'worker' %}<span class="chip" data-status="ABSENT">{{ t('ticket.overdue') }}</span>{% endif %}{% if staff and k.private %}<span class="chip" data-status="LATE">{{ t('ticket.private') }}</span>{% endif %}{% if staff and k.shared %}<span class="chip">{{ t('ticket.shared') }}</span>{% endif %}{% if k.reopened %}<span class="chip">{{ t('ticket.reopened') }}</span>{% endif %}</div>
+{{ problem(t, error) }}
+{% if k.details %}<p class="words">{{ k.details }}</p>{% endif %}
+{% if photo %}<img class="evidence" src="{{ photo }}" alt="{{ t('ticket.photo') }}">{% endif %}
+<dl class="facts"><dt>{{ t('ticket.number') }}</dt><dd>{{ k.id }}</dd><dt>{{ t('ticket.where') }}</dt><dd>{{ t('kind.' ~ k.kind) }}{% if room %}<br>{{ room }}{% endif %}</dd>
+{% if staff %}<dt>{{ t('ticket.for') }}</dt><dd>{% if worker %}<a href="/workers/{{ worker.id }}">{{ worker.full_name }}</a>{% endif %}</dd><dt>{{ t('worker.phone') }}</dt><dd>{{ phone or '–' }}</dd>{% if industry %}<dt>{{ t('ticket.industry') }}</dt><dd>{{ industry }}</dd>{% endif %}<dt>{{ t('ticket.holder') }}</dt><dd>{{ holder or t('ticket.nobody') }}</dd>{% endif %}
+{% if open %}<dt>{{ t('ticket.due') }}</dt><dd>{{ k.due_at | stamp }}</dd>{% endif %}</dl>
+{% if staff and open %}
+  {% if k.assigned_to == actor.user_id and k.status == 'ASSIGNED' %}{{ act('start', 'ticket.start', 'primary') }}
+  {% elif k.assigned_to == actor.user_id %}<form class="stack" method="post">{{ field(csrf) }}<label for="answer">{{ t('ticket.answer') }}</label><textarea id="answer" name="text" rows="3" required maxlength="2000"></textarea><button class="primary" name="action" value="resolve">{{ t('ticket.resolve') }}</button></form>
+  {% elif not k.assigned_to or actor.role == 'admin' %}{{ act('take', 'ticket.take', 'primary') }}{% endif %}
+{% endif %}
+{% if actor.role == 'worker' and k.status == 'RESOLVED' %}<h2>{{ t('ticket.is_solved') }}</h2>{{ act('solved', 'ticket.solved', 'primary') }}{% endif %}
+{% if can_reopen %}<form class="stack" method="post">{{ field(csrf) }}<label for="why">{{ t('ticket.why') }}</label><textarea id="why" name="text" rows="2" maxlength="2000"></textarea><button name="action" value="reopen">{{ t('ticket.not_solved') }}</button></form>{% endif %}
+{% if history %}<h2>{{ t('ticket.history') }}</h2>
+<ol class="list history">{% for e in history %}<li><div class="split"><b>{{ t('ev.' ~ e.kind) }}</b><span class="stamp">{{ e.at | stamp }}</span></div>{% if e.text %}<p class="words">{{ e.text }}</p>{% endif %}<p>{{ e.who or t('ticket.us') }}{% if staff and not e.for_worker %} · {{ t('ticket.staff_note') }}{% endif %}</p></li>{% endfor %}</ol>{% endif %}
+{% if open %}<form class="stack" method="post">{{ field(csrf) }}<label for="message">{{ t('ticket.comment') }}</label><textarea id="message" name="text" rows="2" required maxlength="2000"></textarea>{% if staff %}<label class="check"><input type="checkbox" name="staff_only" value="true"> {{ t('ticket.staff_only') }}</label>{% endif %}<button name="action" value="comment">{{ t('ticket.comment_send') }}</button></form>{% endif %}
+{% if staff and open %}
+{% if actor.role == 'admin' %}<form class="stack" method="post">{{ field(csrf) }}<label for="give">{{ t('ticket.assign') }}</label><select id="give" name="user_id" required>{% for id, name in handlers.items() %}<option value="{{ id }}"{% if id == k.assigned_to %} selected{% endif %}>{{ name }}</option>{% endfor %}</select><button name="action" value="assign">{{ t('ticket.give') }}</button></form>{% endif %}
+{% if k.shared %}{{ act('unshare', 'ticket.unshare' if k.kind == 'WORK' else 'ticket.unshare_owner') }}{% elif not k.private and room %}<div>{{ act('share', 'ticket.share_owner') }}<p class="hint">{{ t('ticket.share_owner_help') }}</p></div>{% elif not k.private and industry and k.kind == 'WORK' %}<div>{{ act('share', 'ticket.share') }}<p class="hint">{{ t('ticket.share_help') }}</p></div>{% endif %}
+{% if not k.private %}<div>{{ act('private', 'ticket.make_private') }}<p class="hint">{{ t('ticket.private_warn') }}</p></div>{% endif %}
+{% endif %}
+{% if actor.role == 'admin' and k.private and everyone %}<form class="stack" method="post">{{ field(csrf) }}<label for="about">{{ t('ticket.about') }}</label><select id="about" name="user_id" required><option value="">{{ t('users.none') }}</option>{% for id, name in everyone.items() %}<option value="{{ id }}"{% if id == k.about_user_id %} selected{% endif %}>{{ name }}</option>{% endfor %}</select><p class="hint">{{ t('ticket.about_help') }}</p><button name="action" value="about">{{ t('ticket.about_save') }}</button></form>{% endif %}
+</div>
+{% endblock %}

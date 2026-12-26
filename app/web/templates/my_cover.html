@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('home.my_cover') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('home.my_cover') }}</h1>
+{% if not found %}<p class="empty">{{ t('cover.none') }}</p>{% else %}<p>{{ t('cover.help') }}</p><ul class="list">{% for o in found %}{% set p = o.policy %}<li class="stack"><b>{{ t('policy.' ~ p.kind) }}</b><dl class="facts"><dt>{{ t('ins.insurer') }}</dt><dd>{{ p.insurer }}</dd><dt>{{ t('ins.number') }}</dt><dd>{{ p.number }}</dd><dt>{{ t('cover.until') }}</dt><dd>{{ p.valid_to | day }}</dd></dl>{% if p.claim_phone %}<a class="button" href="tel:{{ p.claim_phone | replace(' ', '') }}">{{ t('cover.call') }}: {{ p.claim_phone }}</a>{% endif %}</li>{% endfor %}</ul><p class="hint">{{ t('cover.free') }}</p>{% endif %}
+<a class="button primary" href="/tickets/new">{{ t('home.raise') }}</a></div>
+{% endblock %}

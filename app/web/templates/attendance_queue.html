@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% from '_forms.html' import counts %}
+{% block title %}{{ t('att.queue') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('att.queue') }}</h1>
+{% if done %}<p class="box" role="status">{{ t('att.approved') }} {{ done }}</p>{% endif %}{% if error %}{% if done %}<p>{{ t('att.some_left') }}</p>{% endif %}{{ problem(t, error) }}{% endif %}
+<form class="search" method="get"><div><label for="status">{{ t('worker.status') }}</label><select id="status" name="status">{% for s in statuses %}<option value="{{ s }}"{% if s == chosen %} selected{% endif %}>{{ t('sheet.' ~ s) }}</option>{% endfor %}</select></div><button>{{ t('users.find') }}</button></form>
+{% if not sheets %}<p class="empty">{{ t('att.none') }}</p>{% else %}<form class="stack" method="post" action="/attendance/queue">{{ field(csrf) }}
+<ul class="list">{% for s in sheets %}{% set shift = shifts[s.shift_id] %}<li class="pick">{% if chosen == 'SUBMITTED' and s.submitted_by != actor.user_id %}<input type="checkbox" name="sheets" value="{{ s.id }}:{{ s.version }}" aria-label="{{ names[s.industry_id] }}, {{ t('shift.' ~ shift.code) }}, {{ s.work_date | day }}">{% endif %}<a class="split" href="/attendance/{{ s.shift_id }}/{{ s.work_date }}"><div><b>{{ names[s.industry_id] }}</b><p>{{ s.work_date | day }} · {{ t('shift.' ~ shift.code) }}</p><p>{{ counts(t, marks, totals.get(s.id, {})) }}</p></div><span aria-hidden="true">›</span></a></li>{% endfor %}</ul>
+{% if chosen == 'SUBMITTED' %}<button class="primary">{{ t('att.approve_chosen') }}</button>{% endif %}</form>{% endif %}
+<p class="pages">{% if page > 1 %}<a class="back" href="?status={{ chosen }}&amp;page={{ page - 1 }}">← {{ t('page.previous') }}</a>{% endif %}{% if more %}<a class="back" href="?status={{ chosen }}&amp;page={{ page + 1 }}">{{ t('page.next') }} →</a>{% endif %}</p></div>
+{% endblock %}

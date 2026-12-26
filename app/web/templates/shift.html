@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% set s = data.shift %}
+{% block title %}{{ t('shift.' ~ s.code) }} · {{ s.industry }}{% endblock %}
+{% block main %}
+{% if sample %}<p class="notice">{{ t('sample.notice') }}</p>{% endif %}
+<p><a class="back" href="/shifts">← {{ t('people.back') }}</a></p>
+<div class="heading"><h1>{{ s.industry }}</h1>{% include '_live.html' %}</div>
+<p class="sub">{{ t('shift.' ~ s.code) }}, {{ s.starts_at | ist }}–{{ s.ends_at | ist }}, {{ s.work_date.strftime('%d/%m/%Y') }} <span class="chip" data-phase="{{ s.phase }}">{{ t('phase.' ~ s.phase) }}</span></p>
+{% if not data.people %}<p class="empty">{{ t('people.empty') }}</p>{% else %}
+<ul class="people" id="people" data-api="/api/v1/shifts/{{ s.shift_id }}/{{ s.work_date }}">
+{% for p in data.people %}
+  <li data-roster="{{ p.roster_id }}" data-state="{{ p.status }}{{ p.in_at | ist }}{{ p.out_at | ist }}{{ p.can_move }}">
+    <div class="who"><b>{{ p.name }}</b><span>{{ t('skill.' ~ p.skill) }} · {{ p.worker_code }}</span></div>
+    <div class="marks"><span class="chip" data-status="{{ p.status }}">{{ t('status.' ~ p.status) }}</span>{% if p.late %}<span class="chip" data-status="LATE">{{ t('status.late') }}</span>{% endif %}{% if p.moved %}<span class="chip">{{ t('status.moved') }}</span>{% endif %}</div>
+    {% if p.in_at %}<div class="times">{{ t('people.in') }} {{ p.in_at | ist }}{% if p.out_at %} · {{ t('people.out') }} {{ p.out_at | ist }}{% endif %}</div>{% endif %}
+    {% if p.can_move %}<button type="button" data-move="{{ p.roster_id }}" data-name="{{ p.name }}">{{ t('move.button') }}</button>{% endif %}
+  </li>
+{% endfor %}
+</ul>
+{% endif %}
+<dialog id="move" aria-labelledby="move-title">
+  <form method="dialog">
+    <h2 id="move-title">{{ t('move.title') }} <span id="move-name"></span></h2>
+    <fieldset><legend>{{ t('move.choose') }}</legend>
+    {% for m in data.move_targets %}<label><input type="radio" name="shift" value="{{ m.shift_id }}"{% if loop.first %} checked{% endif %}> {{ t('shift.' ~ m.code) }} <span>{{ m.starts_at | ist }}–{{ m.ends_at | ist }}</span></label>{% endfor %}
+    </fieldset>
+    <p class="problem" id="move-problem" role="alert" hidden></p>
+    <div class="actions"><button type="button" id="move-cancel">{{ t('move.cancel') }}</button><button type="submit" class="primary" data-saving="{{ t('move.saving') }}">{{ t('move.confirm') }}</button></div>
+  </form>
+  {% for code in ['network', 'server_error', 'request_failed', 'roster_not_found', 'shift_not_found', 'other_industry', 'not_allowed', 'page_expired', 'already_punched', 'shift_ended', 'shift_overlap'] %}<template data-error="{{ code }}">{{ t('error.' ~ code) }}</template>{% endfor %}
+</dialog>
+{% endblock %}

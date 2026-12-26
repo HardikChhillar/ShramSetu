@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('terms.title') }} · {{ industry }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p><a class="back" href="/billing/terms">← {{ t('terms.title') }}</a></p><h1>{{ industry }}</h1>
+<form class="stack" method="post">{{ field(csrf) }}{{ problem(t, error) }}<label for="legal_name">{{ t('terms.legal_name') }}</label><input id="legal_name" name="legal_name" required maxlength="160" value="{{ v.legal_name if v else '' }}">
+<label for="address">{{ t('terms.address') }}</label><textarea id="address" name="address" rows="3" required maxlength="300">{{ v.address if v else '' }}</textarea>
+<label for="gstin">GSTIN</label><input id="gstin" name="gstin" required maxlength="20" autocomplete="off" autocapitalize="characters" value="{{ v.gstin if v else '' }}">
+<label for="margin_percent">{{ t('terms.margin') }}</label><input id="margin_percent" name="margin_percent" inputmode="decimal" required maxlength="6" value="{{ v.margin_percent if v else '' }}">
+<label for="worker_fee">{{ t('terms.fee') }}</label><input id="worker_fee" name="worker_fee" inputmode="decimal" required maxlength="8" value="{{ v.worker_fee if v else standard_fee }}"><p class="hint">{{ t('terms.fee_help') }}</p>
+<button class="primary">{{ t('users.save') }}</button></form></div>
+{% endblock %}

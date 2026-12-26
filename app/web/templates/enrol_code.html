@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('home.enrol') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<form class="narrow stack" method="post">{{ field(csrf) }}
+  <h1>{{ t('login.code_title') }}</h1>{{ problem(t, error) }}
+  <div class="box"><h2>{{ t('enrol.read') }}</h2>{% for line in notice %}<p lang="hi">{{ line }}</p>{% endfor %}<p class="hint">{{ t('consent.draft') }}</p></div>
+  <label class="check"><input type="checkbox" name="agreed" value="true" required> {{ t('enrol.agreed') }}</label>
+  <label for="code">{{ t('login.code') }}</label><input id="code" class="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
+  <button class="primary">{{ t('enrol.next') }}</button>
+  <p><a class="back" href="/workers/enrol">{{ t('login.again') }}</a></p>
+  {% if sample %}<p><a class="back" href="/dev/sms" target="_blank">{{ t('dev.inbox') }}</a></p>{% endif %}
+</form>
+{% endblock %}

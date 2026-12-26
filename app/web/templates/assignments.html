@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('home.people') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<h1>{{ t('home.people') }}</h1>{% if actor.role == 'hr' %}<p>{{ t('assign.pick') }}</p>{% endif %}
+{% if actor.role in ('admin', 'area_manager') %}<p><a class="back" href="/assignments/journey">{{ t('journey.title') }} →</a></p>{% endif %}
+<form class="search" method="get"><div><label for="q">{{ t('worker.find_by') }}</label><input id="q" name="q" type="search" maxlength="80" value="{{ q }}"></div>
+{% if names | length > 1 %}<div><label for="company">{{ t('ticket.industry') }}</label><select id="company" name="industry"><option value="">{{ t('worker.all') }}</option>{% for id, name in names.items() %}<option value="{{ id }}"{% if id == chosen %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>{% endif %}
+<label class="check"><input type="checkbox" name="ended" value="true"{% if ended %} checked{% endif %}> {{ t('assign.ended') }}</label><button>{{ t('users.find') }}</button></form>
+{% if not items %}<p class="empty">{{ t('assign.nobody') }}</p>{% else %}
+<ul class="list">{% for a in items %}{% set w = workers[a.worker_id] %}<li><a class="split" href="/assignments/{{ a.id }}"><div><b>{{ w.full_name }}</b><p>{{ w.code }} · {{ t('skill.' ~ a.skill) }}{% if actor.role != 'hr' %} · {{ names[a.industry_id] }}{% endif %}</p><p>{{ t('job.from') }} {{ a.start_date | day }}{% if a.end_date %} {{ t('job.to') }} {{ a.end_date | day }}{% endif %}</p></div><span aria-hidden="true">›</span></a></li>{% endfor %}</ul>{% endif %}
+{% set keep = {'q': q, 'industry': chosen or '', 'ended': 'true' if ended else 'false'} %}
+<p class="pages">{% if page > 1 %}<a class="back" href="?{{ dict(keep, page=page - 1) | urlencode }}">← {{ t('page.previous') }}</a>{% endif %}{% if more %}<a class="back" href="?{{ dict(keep, page=page + 1) | urlencode }}">{{ t('page.next') }} →</a>{% endif %}</p>
+{% endblock %}

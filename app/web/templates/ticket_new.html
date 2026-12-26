@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{{ name }}"/></svg>{% endmacro %}
+{% block title %}{{ t('home.raise') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+{% if not kind %}
+<div class="narrow stack"><h1>{{ t('ticket.where') }}</h1>
+{% if worker %}<p>{{ t('ticket.for') }}: {{ worker.full_name }} · {{ worker.code }}</p>{% endif %}
+<nav class="tiles">{% for k in ['WORK', 'STAY'] %}<a class="tile" href="?kind={{ k }}{% if worker %}&amp;worker={{ worker.id }}{% endif %}">{{ icon(k) }}{{ t('kind.' ~ k) }}</a>{% endfor %}</nav></div>
+{% else %}
+<form class="narrow stack" id="ticket-form" method="post" enctype="multipart/form-data"{% if not worker %} data-api="/api/v1/tickets"{% endif %}>{{ field(csrf) }}
+  <input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="client_key" value="{{ client_key }}">
+  <h1>{{ t('ticket.what') }}</h1>
+  {% if worker %}<p>{{ t('ticket.for') }}: {{ worker.full_name }} · {{ worker.code }}</p>{% endif %}
+  <p class="problem" id="send-problem" role="alert"{% if not error %} hidden{% endif %}>{% if error %}{{ t('error.' ~ error) }}{% endif %}</p>
+  <fieldset><legend class="unseen">{{ t('ticket.what') }}</legend><div class="tiles">{% for c in categories %}<label class="tile"><input type="radio" name="category" value="{{ c }}" required{% if v and v.category == c %} checked{% endif %}>{{ icon(c) }}<span>{{ t('cat.' ~ c) }}</span></label>{% endfor %}</div></fieldset>
+  <label for="details">{{ t('ticket.tell') }}</label><textarea id="details" name="details" rows="4" maxlength="2000">{{ v.details if v }}</textarea>
+  <label for="photo">{{ t('ticket.photo') }}</label><input id="photo" name="photo" type="file" accept="image/*">
+  <canvas class="photo" id="photo-preview" hidden></canvas>
+  <label class="check"><input type="checkbox" name="about_staff" value="true"{% if v and v.about_staff %} checked{% endif %}> {{ t('ticket.about_staff') }}</label>
+  <p class="hint">{{ t('ticket.private_help') }}</p>
+  <p class="notsent" id="send-waiting" role="status" hidden>{{ t('ticket.not_sent') }}</p>
+  <button class="primary" data-saving="{{ t('ticket.sending') }}">{{ t('ticket.send') }}</button>
+  {% for code in ['request_failed', 'category_needed', 'ticket_empty', 'ticket_limit', 'photo_invalid', 'photo_too_big', 'file_too_big', 'not_allowed', 'enrol_first'] %}<template data-error="{{ code }}">{{ t('error.' ~ code) }}</template>{% endfor %}
+</form>{% endif %}
+{% endblock %}

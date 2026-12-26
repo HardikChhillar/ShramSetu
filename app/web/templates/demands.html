@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% set mood = {'SUBMITTED': 'LATE', 'FILLED': 'ON_SITE', 'CANCELLED': 'ABSENT'} %}
+{% block title %}{{ t('home.demands') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="heading"><h1>{{ t('home.fill') if actor.role == 'hr' else t('home.demands') }}</h1><a class="button primary" href="/demands/new">{{ t('home.new_demand') }}</a></div>
+<form class="search" method="get"><div><label for="status">{{ t('worker.status') }}</label><select id="status" name="status"><option value="">{{ t('ticket.unfinished') }}</option>{% for s in statuses %}<option value="{{ s }}"{% if s == chosen %} selected{% endif %}>{{ t('dst.' ~ s) }}</option>{% endfor %}</select></div><button>{{ t('users.find') }}</button></form>
+{% if not demands %}<p class="empty">{{ t('demand.none') }}</p>{% else %}
+<ul class="list">{% for d in demands %}{% set own = lines.get(d.id, []) %}<li><a class="split" href="/demands/{{ d.id }}"><div><b>{% if actor.role == 'hr' %}{% for n in own %}{{ t('skill.' ~ n.skill) }}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}{{ names[d.industry_id] }}{% endif %}</b><p>{{ own | sum(attribute='filled') }} / {{ own | sum(attribute='quantity') }} {{ t('demand.people') }} · {{ t('job.from') }} {{ d.start_date | day }}</p><p>#{{ d.id }}{% if d.replaces_assignment_id %} · {{ t('demand.replacement') }}{% endif %}</p></div><span class="chip" data-status="{{ mood.get(d.status) }}">{{ t('dst.' ~ d.status) }}</span></a></li>{% endfor %}</ul>{% endif %}
+<p class="pages">{% if page > 1 %}<a class="back" href="?{{ {'status': chosen, 'page': page - 1} | urlencode }}">← {{ t('page.previous') }}</a>{% endif %}{% if more %}<a class="back" href="?{{ {'status': chosen, 'page': page + 1} | urlencode }}">{{ t('page.next') }} →</a>{% endif %}</p>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('home.invoices') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+{% set ready = bills | rejectattr('invoice') | rejectattr('problem') | list %}
+<div class="narrow stack"><h1>{{ t('home.invoices') }}</h1>
+<p class="pages"><a class="back" href="?month={{ before }}">← {{ t('att.month_before') }}</a><b>{{ month.strftime('%m/%Y') }}</b>{% if after %}<a class="back" href="?month={{ after }}">{{ t('att.month_after') }} →</a>{% else %}<span></span>{% endif %}</p>
+{% if done %}<p class="box" role="status">{{ t('bill.done') }} {{ done }}</p>{% endif %}{{ problem(t, error) }}
+{% if not bills %}<p class="empty">{{ t('bill.none') }}</p>{% else %}<form class="stack" method="post" action="/billing">{{ field(csrf) }}<input type="hidden" name="month" value="{{ month.strftime('%Y-%m') }}">
+{% if ready %}<button type="button" id="tick-all">{{ t('pay.tick_all') }}</button>{% endif %}
+<ul class="list">{% for b in bills %}<li class="pick">{% if not b.invoice and not b.problem %}<input type="checkbox" name="runs" value="{{ b.run.id }}:{{ b.amounts.total }}" aria-label="{{ b.industry }}">{% endif %}<a class="split" href="{{ '/billing/invoices/' ~ b.invoice.id if b.invoice else '/billing/runs/' ~ b.run.id }}"><div><b>{{ b.industry }}</b>{% if b.invoice %}<p>{{ b.invoice.number }}</p>{% endif %}{% set sum = b.invoice or b.amounts %}{% if sum %}<p class="amount">{{ sum.total | rupees }}</p>{% endif %}{% if b.problem and not b.invoice %}<p>{{ t('error.' ~ b.problem) }}</p>{% endif %}</div>{% if b.invoice and b.invoice.needs_irn and not b.invoice.irn %}<span class="chip" data-status="LATE">{{ t('bill.no_irn') }}</span>{% elif b.invoice %}<span class="chip" data-status="ON_SITE">{{ t('bill.issued') }}</span>{% elif b.problem %}<span class="chip" data-status="ABSENT">{{ t('run.BLOCKED') }}</span>{% else %}<span class="chip">{{ t('bill.ready') }}</span>{% endif %}</a></li>{% endfor %}</ul>
+{% if ready %}<button class="primary">{{ t('bill.issue_chosen') }}</button><p class="hint">{{ t('bill.issue_help') }}</p>{% endif %}</form>{% endif %}
+<p><a class="back" href="/billing/register.csv?month={{ month.strftime('%Y-%m') }}">{{ t('bill.register') }}</a></p>
+{% if actor.role == 'admin' %}<nav class="doors"><a href="/billing/terms">{{ t('terms.title') }}<span aria-hidden="true">›</span></a><a href="/billing/seller">{{ t('seller.title') }}<span aria-hidden="true">›</span></a></nav>{% endif %}</div>
+{% endblock %}

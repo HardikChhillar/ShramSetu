@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% set mood = {'VERIFIED': 'ON_SITE', 'WAITING': 'LATE', 'REFUSED': 'ABSENT'} %}
+{% set staff = actor.role != 'owner' %}{% set title = t('home.places') if check else t('home.my_places') if not staff else t('place.all') %}
+{% block title %}{{ title }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><h1>{{ title }}</h1><a class="button{% if not staff %} primary{% endif %}" href="/properties/new">{{ t('place.add') }}</a>
+{% if staff %}<nav class="tabs"><a href="?check=true"{% if check %} aria-current="page"{% endif %}>{{ t('place.to_check') }}</a><a href="?check=false"{% if not check %} aria-current="page"{% endif %}>{{ t('place.all') }}</a></nav>{% if not check %}<form class="search" method="get"><div><label for="q">{{ t('place.search') }}</label><input id="q" name="q" type="search" maxlength="80" value="{{ q }}"></div><button>{{ t('users.find') }}</button></form>{% endif %}{% endif %}
+{% if not places %}<p class="empty">{{ t('place.none_check') if check else t('place.none') }}</p>{% else %}<ul class="list">{% for p in places %}{% set n = beds.get(p.id, (0, 0)) %}<li><a class="split" href="/properties/{{ p.id }}"><div><b>{{ p.name }}</b><p>{{ p.address }}</p>{% if staff %}<p>{{ owners[p.owner_id] }}</p>{% endif %}<p>{{ t('room.free') }} {{ n[1] }} / {{ n[0] }}</p></div><span class="chip" data-status="{{ mood.get(p.status, '') }}">{{ t('place.' ~ p.status) }}</span></a></li>{% endfor %}</ul>{% endif %}
+{% set keep = {'q': q, 'check': 'true' if check else 'false'} %}<p class="pages">{% if page > 1 %}<a class="back" href="?{{ dict(keep, page=page - 1) | urlencode }}">← {{ t('page.previous') }}</a>{% endif %}{% if more %}<a class="back" href="?{{ dict(keep, page=page + 1) | urlencode }}">{{ t('page.next') }} →</a>{% endif %}</p></div>
+{% endblock %}

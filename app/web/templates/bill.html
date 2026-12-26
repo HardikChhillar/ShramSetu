@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}{% from '_bill.html' import lines %}
+{% block title %}{{ t('bill.title') }} · {{ b.industry }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p><a class="back" href="/billing?month={{ b.run.month.strftime('%Y-%m') }}">← {{ t('home.invoices') }}</a></p>
+<h1>{{ b.industry }}</h1><p>{{ t('bill.preview') }} {{ b.run.month.strftime('%m/%Y') }}</p>{{ problem(t, error or b.problem) }}
+{% if b.problem and actor.role == 'admin' %}{% if b.problem == 'terms_missing' %}<a class="button primary" href="/billing/terms/{{ b.run.industry_id }}">{{ t('terms.edit') }}</a>{% elif b.problem == 'seller_missing' %}<a class="button primary" href="/billing/seller">{{ t('seller.title') }}</a>{% elif b.problem in ('gst_missing', 'gst_unverified') %}<a class="button primary" href="/admin/wages">{{ t('home.wages') }}</a>{% endif %}{% endif %}
+{% if b.amounts %}<dl class="facts"><dt>{{ t('bill.to') }}</dt><dd>{{ b.terms.legal_name }}<br>{{ b.terms.address }}</dd><dt>GSTIN</dt><dd>{{ b.terms.gstin }}</dd></dl>{{ lines(t, b.amounts, b.terms.margin_percent, b.terms.worker_fee, b.gst_percent) }}
+{% if not b.problem %}<form class="stack" method="post">{{ field(csrf) }}<input type="hidden" name="total" value="{{ b.amounts.total }}"><button class="primary">{{ t('bill.issue') }}</button><p class="hint">{{ t('bill.issue_help') }}</p></form>{% endif %}{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('terms.title') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p><a class="back" href="/billing">← {{ t('home.invoices') }}</a></p><h1>{{ t('terms.title') }}</h1><p>{{ t('terms.help') }} <a href="/admin/imports">{{ t('home.imports') }}</a></p>
+<ul class="list">{% for id, name in names.items() | sort(attribute='0') | sort(attribute='1') %}{% set x = terms.get(id) %}<li><a class="split" href="/billing/terms/{{ id }}"><div><b>{{ name }}</b>{% if x %}<p>{{ t('bill.margin') }} {{ x.margin_percent | hours }}% · {{ t('bill.fee') }} {{ x.worker_fee | rupees }}</p>{% endif %}</div>{% if x %}<span aria-hidden="true">›</span>{% else %}<span class="chip" data-status="LATE">{{ t('terms.missing') }}</span>{% endif %}</a></li>{% endfor %}</ul></div>
+{% endblock %}

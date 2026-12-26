@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block main %}
+<h1>{{ t('home.requests') }}</h1>
+{% if not items %}<p class="empty">{{ t('request.empty') }}</p>{% else %}
+<ul class="list">{% for r, name in items %}<li><div class="split"><div><b>{{ name }}</b><p>{{ t('kind.' ~ r.kind) }} · {{ r.created_at | stamp }}</p></div><span class="chip"{% if r.status == 'OPEN' %} data-status="LATE"{% endif %}>{{ t('request.' ~ r.status) }}</span></div>
+{% if r.details %}<p>{{ r.details }}</p>{% endif %}{% if r.reply %}<p>→ {{ r.reply }}</p>{% endif %}
+{% if r.status == 'OPEN' %}<form class="stack" method="post" action="/admin/requests/{{ r.id }}">{{ field(csrf) }}<label for="reply-{{ r.id }}">{{ t('request.reply') }}</label><textarea id="reply-{{ r.id }}" name="reply" rows="2" required maxlength="2000"></textarea><div class="actions"><button name="status" value="REFUSED">{{ t('request.refuse') }}</button><button class="primary" name="status" value="DONE">{{ t('request.done') }}</button></div></form>{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

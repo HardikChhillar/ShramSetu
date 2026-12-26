@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('home.me') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack">
+<h1>{{ t('home.me') }}</h1>
+{{ problem(t, error) }}
+{% if photo %}<img class="photo" src="{{ photo }}" alt="{{ actor.name }}" width="160" height="160">{% endif %}
+<dl class="facts">
+  <dt>{{ t('me.name') }}</dt><dd>{{ actor.name }}</dd>
+  <dt>{{ t('me.role') }}</dt><dd>{{ t('role.' ~ actor.role) }}</dd>
+  {% if worker %}<dt>{{ t('me.code') }}</dt><dd>{{ worker.code }}</dd>
+  <dt>{{ t('me.skill') }}</dt><dd>{{ t('skill.' ~ worker.skill) }}</dd>
+  <dt>{{ t('me.state') }}</dt><dd>{{ t('state.' ~ worker.home_state) }}</dd>{% endif %}
+  <dt>{{ t('me.consent') }}</dt><dd>{{ consent.accepted_at | stamp }}</dd>
+</dl>
+{% if requests %}<h2>{{ t('me.requests') }}</h2>
+<ul class="list">{% for r in requests %}<li class="split"><div><b>{{ t('kind.' ~ r.kind) }}</b>{% if r.details %}<p>{{ r.details }}</p>{% endif %}{% if r.reply %}<p>→ {{ r.reply }}</p>{% endif %}</div><span class="chip">{{ t('request.' ~ r.status) }}</span></li>{% endfor %}</ul>{% endif %}
+<form class="stack" method="post" action="/me">{{ field(csrf) }}
+  <h2>{{ t('me.ask') }}</h2>
+  <fieldset><legend>{{ t('me.kind') }}</legend>{% for k in kinds %}<label><input type="radio" name="kind" value="{{ k }}" required> {{ t('kind.' ~ k) }}</label>{% endfor %}</fieldset>
+  <label for="details">{{ t('me.details') }}</label><textarea id="details" name="details" rows="3" maxlength="2000"></textarea>
+  <button class="primary">{{ t('me.send') }}</button>
+</form>
+<form class="stack" method="post" action="/me/withdraw">{{ field(csrf) }}
+  <h2>{{ t('me.withdraw') }}</h2><p>{{ t('me.withdraw_help') }}</p>
+  <button class="danger">{{ t('me.withdraw') }}</button>
+</form>
+</div>
+{% endblock %}

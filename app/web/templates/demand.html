@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% from '_forms.html' import line_fields %}
+{% set mood = {'SUBMITTED': 'LATE', 'FILLED': 'ON_SITE', 'CANCELLED': 'ABSENT'} %}
+{% block title %}{{ t('demand.number') }} {{ d.id }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack">
+<p><a class="back" href="/demands">← {{ t('home.demands') }}</a></p>
+<div class="split"><h1>{{ industry }}</h1><span class="chip" data-status="{{ mood.get(d.status) }}">{{ t('dst.' ~ d.status) }}</span></div>
+{{ problem(t, error) }}
+{% if d.status_reason %}<p class="box warn">{{ d.status_reason }}</p>{% endif %}
+{% if replaced %}<p>{{ t('demand.instead') }} <a href="/assignments/{{ replaced.id }}">{{ workers[replaced.worker_id].full_name }}</a></p>{% endif %}
+<dl class="facts"><dt>{{ t('demand.number') }}</dt><dd>{{ d.id }}</dd><dt>{{ t('demand.start') }}</dt><dd>{{ d.start_date | day }}</dd>{% if d.end_date %}<dt>{{ t('demand.last') }}</dt><dd>{{ d.end_date | day }}</dd>{% endif %}<dt>{{ t('demand.core_short') }}</dt><dd>{% if d.core_activity %}{{ t('core.' ~ d.core_reason) }}: {{ d.core_note }}{% else %}{{ t('demand.core_no') }}{% endif %}</dd></dl>
+{% if d.note %}<p class="words">{{ d.note }}</p>{% endif %}
+<ul class="list">{% for n in lines %}{% set low = minimum[n.id] %}<li><div class="split"><b>{{ t('skill.' ~ n.skill) }}</b><span>{{ n.filled }} / {{ n.quantity }}</span></div><progress max="{{ n.quantity }}" value="{{ n.filled }}" aria-label="{{ t('home.fill') }}"></progress>
+<p>{{ n.monthly_wage | rupees }} {{ t('job.month') }} · {{ t('class.' ~ n.wage_class) }}</p>
+<p>{{ t('wage.minimum') }}: {% if low %}{{ low.monthly | rupees }}{% if staff and not low.verified_at %} ({{ t('wage.unverified') }}){% endif %}{% else %}{{ t('wage.no_row') }}{% endif %}</p>
+{% for a in people.get(n.id, []) %}<p><a class="back" href="/assignments/{{ a.id }}">{{ workers[a.worker_id].full_name }}</a> · {{ t('job.from') }} {{ a.start_date | day }}{% if a.end_date %} {{ t('job.to') }} {{ a.end_date | day }}{% endif %}</p>{% endfor %}
+{% if staff and filling and n.filled < n.quantity %}<p><a class="button primary wide" href="/assign/{{ n.id }}">{{ t('demand.assign') }}</a></p>{% endif %}
+{% if staff and d.status == 'SUBMITTED' %}<form class="stack" method="post">{{ field(csrf) }}<input type="hidden" name="line_id" value="{{ n.id }}"><label for="class-{{ n.id }}">{{ t('wage.class') }}</label><select id="class-{{ n.id }}" name="wage_class">{% for c in classes %}<option value="{{ c }}"{% if c == n.wage_class %} selected{% endif %}>{{ t('class.' ~ c) }}</option>{% endfor %}</select><button name="action" value="class">{{ t('wage.set_class') }}</button></form>{% endif %}
+{% if d.status == 'DRAFT' and lines | length > 1 %}<form method="post">{{ field(csrf) }}<input type="hidden" name="line_id" value="{{ n.id }}"><button name="action" value="remove_line">{{ t('demand.remove') }}</button></form>{% endif %}</li>{% endfor %}</ul>
+{% if d.status == 'DRAFT' %}
+<form method="post">{{ field(csrf) }}<button class="primary wide" name="action" value="submit">{{ t('demand.submit') }}</button></form>
+<details class="box"><summary>{{ t('demand.more') }}</summary><form class="stack" method="post">{{ field(csrf) }}{{ line_fields(t, skills, none) }}<button name="action" value="add_line">{{ t('demand.add') }}</button></form></details>{% endif %}
+{% if staff and d.status == 'SUBMITTED' %}<p class="hint">{{ t('wage.class_help') }}</p>
+<form method="post">{{ field(csrf) }}<button class="primary wide" name="action" value="accept">{{ t('demand.accept') }}</button></form>
+<form class="stack" method="post">{{ field(csrf) }}<label for="back">{{ t('demand.back_reason') }}</label><input id="back" name="reason" required maxlength="300"><button name="action" value="send_back">{{ t('demand.cancel') if replaced else t('worker.send_back') }}</button></form>{% endif %}
+{% if can_stop and not (staff and d.status == 'SUBMITTED') %}<details class="box"><summary>{{ t('demand.stop') }}</summary><form class="stack" method="post">{{ field(csrf) }}{% if d.status not in ['DRAFT', 'FILLED'] %}<label for="why">{{ t('demand.stop_reason') }}</label><input id="why" name="reason" required maxlength="300">{% endif %}<p class="hint">{{ t('demand.stop_help') }}</p><button class="danger" name="action" value="stop">{{ t('demand.stop') }}</button></form></details>{% endif %}
+</div>
+{% endblock %}

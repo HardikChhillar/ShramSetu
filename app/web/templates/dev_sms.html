@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block main %}
+<h1>{{ t('dev.inbox') }}</h1>
+{% if not messages %}<p class="empty">{{ t('dev.empty') }}</p>{% else %}
+<ul class="list">{% for m in messages %}<li><b>{{ m.phone }}</b><p>{{ m.message }}</p></li>{% endfor %}</ul>{% endif %}
+<h2>{{ t('dev.demo') }}</h2>
+<ul class="list">{% for phone, role, name in users %}<li class="split"><span>{{ t('role.' ~ role) }}</span><b>{{ phone[3:] }}</b></li>{% endfor %}</ul>
+<p><a class="back" href="/login">{{ t('login.title') }}</a></p>
+{% endblock %}

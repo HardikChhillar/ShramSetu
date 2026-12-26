@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('place.edit') if editing else t('place.add') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<form class="narrow stack" method="post">{{ field(csrf) }}<p><a class="back" href="{{ '/properties/' ~ editing if editing else '/properties' }}">← {{ t('place.back') }}</a></p><h1>{{ t('place.edit') if editing else t('place.add') }}</h1>{{ problem(t, error) }}
+{% if not editing and owners %}<label for="owner_id">{{ t('place.owner') }}</label><select id="owner_id" name="owner_id" required><option value="">{{ t('users.none') }}</option>{% for id, name in owners.items() %}<option value="{{ id }}"{% if v.owner_id == id | string %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>{% elif not editing and actor.role != 'owner' %}<p class="box warn">{{ t('place.no_owners') }}</p>{% endif %}
+<label for="name">{{ t('place.name') }}</label><input id="name" name="name" required maxlength="120" value="{{ v.name }}">
+{% if not editing %}<label for="area_id">{{ t('worker.area') }}</label><select id="area_id" name="area_id" required>{% if areas | length > 1 %}<option value="">{{ t('users.none') }}</option>{% endif %}{% for id, name in areas.items() %}<option value="{{ id }}"{% if v.area_id == id | string %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>{% endif %}
+<label for="address">{{ t('place.address') }}</label><textarea id="address" name="address" rows="3" required maxlength="300">{{ v.address }}</textarea>
+<fieldset><legend>{{ t('room.who') }}</legend>{% for g in all_guests %}<label><input type="radio" name="guests" value="{{ g }}" required{% if v.guests == g %} checked{% endif %}> {{ t('guests.' ~ g) }}</label>{% endfor %}</fieldset>
+<label for="notes">{{ t('place.notes') }}</label><textarea id="notes" name="notes" rows="3" maxlength="500">{{ v.notes }}</textarea><p class="hint">{{ t('place.notes_help') }}</p>
+{% if editing and actor.role == 'owner' %}<p class="hint">{{ t('place.recheck') }}</p>{% endif %}<button class="primary">{{ t('users.save') }}</button></form>
+{% endblock %}

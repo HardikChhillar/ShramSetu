@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% set open = rooms | selectattr(2) | list %}
+{% block title %}{{ p.name }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><p><a class="back" href="/rooms">← {{ t('room.find') }}</a></p><h1>{{ p.name }}</h1>{{ problem(t, error) }}
+{% for url in photos.values() %}<img class="evidence" src="{{ url }}" alt="{{ p.name }}" loading="lazy">{% endfor %}
+<dl class="facts"><dt>{{ t('place.address') }}</dt><dd>{{ p.address }}</dd><dt>{{ t('room.who') }}</dt><dd>{{ t('guests.' ~ p.guests) }}</dd></dl>{% if p.notes %}<p class="words">{{ p.notes }}</p>{% endif %}
+{% if not open %}<p class="empty">{{ t('error.room_full') }}</p>{% else %}<form class="stack" method="post">{{ field(csrf) }}
+<fieldset><legend>{{ t('room.choose') }}</legend>{% for r, beds, free in open %}<label class="pick box"><input type="radio" name="room_id" value="{{ r.id }}" required{% if open | length == 1 %} checked{% endif %}><span><b>{{ r.name }}</b><br>{{ r.rent | rupees }} {{ t('job.month') }}{% if r.deposit %} · {{ t('room.deposit') }} {{ r.deposit | rupees }}{% endif %}<br>{{ t('room.free') }} {{ free }} / {{ beds }}</span></label>{% endfor %}</fieldset>
+<label for="start_date">{{ t('room.from') }}</label><input id="start_date" name="start_date" type="date" required min="{{ today }}" max="{{ latest }}" value="{{ today }}">
+<button class="primary">{{ t('room.ask') }}</button><p class="hint">{{ t('room.ask_help') }}</p></form>{% endif %}
+<p class="hint">{{ t('room.no_fee') }}</p></div>
+{% endblock %}

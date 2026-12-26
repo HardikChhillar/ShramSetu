@@ -1,0 +1,9 @@
+.git
+.env
+.venv
+.qodo
+var
+tests
+**/__pycache__
+.*_cache
+backups

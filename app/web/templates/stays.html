@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% set mood = {'REQUESTED': 'LATE', 'CONFIRMED': 'EXPECTED', 'STAYING': 'ON_SITE', 'REFUSED': 'ABSENT', 'CANCELLED': 'ABSENT'} %}
+{% set mine = actor.role == 'worker' %}
+{% block title %}{{ t('home.my_room' if mine else 'home.stays') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('home.my_room' if mine else 'home.stays') }}</h1>
+{% if mine and looking %}<a class="button primary" href="/rooms">{{ t('room.find') }}</a>{% endif %}
+{% if not mine %}<nav class="tabs">{% for g in groups %}<a href="?group={{ g }}"{% if g == group %} aria-current="page"{% endif %}>{{ t('stays.' ~ g) }}</a>{% endfor %}</nav>{% endif %}
+{% if not stays %}<p class="empty">{{ t('stays.none_mine' if mine else 'stays.none') }}</p>{% else %}<ul class="list">{% for v in stays %}<li><a class="split" href="/stays/{{ v.stay.id }}"><div><b>{{ v.worker.full_name if v.worker else (v.place.name if mine else t('stay.request') ~ ' #' ~ v.stay.id) }}</b><p>{% if not mine %}{{ v.place.name }}, {% endif %}{{ v.room.name }}{% if v.bed %} · {{ t('stay.bed') }} {{ v.bed.number }}{% endif %}</p><p>{{ t('job.from') }} {{ v.stay.start_date | day }}{% if v.stay.end_date %} {{ t('job.to') }} {{ v.stay.end_date | day }}{% endif %}</p></div><span class="chip" data-status="{{ mood.get(v.stay.status, '') }}">{{ t('stay.' ~ v.stay.status) }}</span></a></li>{% endfor %}</ul>{% endif %}
+<p class="pages">{% if page > 1 %}<a class="back" href="?group={{ group }}&amp;page={{ page - 1 }}">← {{ t('page.previous') }}</a>{% endif %}{% if more %}<a class="back" href="?group={{ group }}&amp;page={{ page + 1 }}">{{ t('page.next') }} →</a>{% endif %}</p></div>
+{% endblock %}

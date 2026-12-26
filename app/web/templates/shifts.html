@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('board.title') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+{% if sample %}<p class="notice">{{ t('sample.notice') }}</p>{% endif %}
+<div class="heading"><h1>{{ t('board.title') }}</h1>{% with as_of = board.as_of %}{% include '_live.html' %}{% endwith %}</div>
+<dl class="totals" id="board" data-api="/api/v1/shifts/live{% if chosen %}?industry_id={{ chosen }}{% endif %}">
+  {% for key in ['on_site', 'missing', 'late', 'upcoming'] %}
+  <div><dt>{{ t('board.' ~ key) }}</dt><dd data-total="{{ key }}">{{ board[key] }}</dd></div>
+  {% endfor %}
+</dl>
+<form class="filter" method="get">
+  <label for="industry">{{ t('board.industry') }}</label>
+  <select id="industry" name="industry">
+    <option value="">{{ t('board.all') }}</option>
+    {% for id, name in industries.items() %}<option value="{{ id }}"{% if id == chosen %} selected{% endif %}>{{ name }}</option>{% endfor %}
+  </select>
+  <button>{{ t('board.show') }}</button>
+</form>
+{% if not groups %}<p class="empty">{{ t('board.empty') }}</p>{% endif %}
+<div class="industries">
+{% for industry, cards in groups.items() %}
+<section>
+  <h2>{{ industry }}</h2>
+  <ul class="shifts">
+  {% for c in cards %}
+    <li>
+      <a class="shift" href="/shifts/{{ c.shift_id }}/{{ c.work_date }}" data-shift="{{ c.shift_id }}/{{ c.work_date }}" data-phase="{{ c.phase }}">
+        <span class="shift-name">{{ t('shift.' ~ c.code) }}</span>
+        <span class="shift-time">{{ c.starts_at | ist }}–{{ c.ends_at | ist }}</span>
+        <span class="chip">{{ t('phase.' ~ c.phase) }}</span>
+        {% if c.phase == 'UPCOMING' %}
+        <span class="figures"><b data-f="rostered">{{ c.rostered }}</b> {{ t('count.rostered') }}</span>
+        {% else %}
+        <span class="figures"><b data-f="on_site">{{ c.on_site }}</b> {{ t('count.of') }} <span data-f="rostered">{{ c.rostered }}</span> {{ t('count.on_site') }}</span>
+        <progress max="{{ c.rostered or 1 }}" value="{{ c.on_site }}" aria-hidden="true"></progress>
+        <span class="details"><span data-f="missing">{{ c.missing }}</span> {{ t('count.missing') }} · <span data-f="late">{{ c.late }}</span> {{ t('count.late') }} · <span data-f="left">{{ c.left }}</span> {{ t('count.left') }}</span>
+        {% endif %}
+      </a>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+</div>
+{% endblock %}

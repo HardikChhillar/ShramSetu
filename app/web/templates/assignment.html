@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% from '_forms.html' import core_fields %}
+{% block title %}{{ w.full_name }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack">
+<p><a class="back" href="/assignments">← {{ t('home.people') }}</a></p>
+<h1>{{ w.full_name }}</h1>{{ problem(t, error) }}
+{% if a.cancelled %}<p class="box warn">{{ t('assign.never') }}</p>{% endif %}
+<dl class="facts"><dt>{{ t('me.code') }}</dt><dd>{{ w.code }}</dd><dt>{{ t('ticket.industry') }}</dt><dd>{{ industry }}</dd><dt>{{ t('me.skill') }}</dt><dd>{{ t('skill.' ~ a.skill) }}, {{ t('class.' ~ a.wage_class) }}</dd><dt>{{ t('demand.start') }}</dt><dd>{{ a.start_date | day }}</dd>{% if a.end_date %}<dt>{{ t('demand.last') }}</dt><dd>{{ a.end_date | day }}</dd>{% endif %}{% if a.end_reason %}<dt>{{ t('assign.reason') }}</dt><dd>{{ t('end.' ~ a.end_reason) }}</dd>{% endif %}<dt>{{ t('demand.wage') }}</dt><dd>{{ monthly | rupees }}</dd><dt>EPF</dt><dd>{{ t('cover.' ~ cover.EPF) }}</dd><dt>ESIC</dt><dd>{{ t('cover.' ~ cover.ESIC) }}</dd><dt>{{ t('att.year') }}</dt><dd>{{ worked }}{% if journey %} / {{ journey }}{% endif %}</dd></dl>{% if journey and worked >= journey %}<p class="box warn">{{ t('att.journey') }}</p>{% endif %}
+{% if history | length > 1 %}<h2>{{ t('wage.history') }}</h2><ul class="list">{% for h in history %}<li class="split"><span>{{ t('job.from') }} {{ h.from_date | day }}</span><b>{{ h.monthly | rupees }}</b></li>{% endfor %}</ul>{% endif %}
+{% if staff %}<p><a class="button" href="/workers/{{ w.id }}">{{ t('assign.record') }}</a></p>{% endif %}
+{% if asked %}<p class="box">{{ t('assign.asked') }} <a href="/demands/{{ asked.id }}">#{{ asked.id }} · {{ t('dst.' ~ asked.status) }}</a></p>
+{% elif not a.cancelled %}<details class="box"{% if not staff or v.client_key %} open{% endif %}><summary>{{ t('assign.replace') }}</summary><form class="stack" method="post">{{ field(csrf) }}<input type="hidden" name="client_key" value="{{ client_key }}"><p class="hint">{{ t('assign.replace_help') }}</p>
+  <label for="start_date">{{ t('assign.new_from') }}</label><input id="start_date" name="start_date" type="date" min="{{ today }}" required value="{{ v.start_date or '' }}">
+  <label for="monthly_wage">{{ t('demand.wage') }}</label><input id="monthly_wage" name="monthly_wage" inputmode="decimal" required maxlength="12" value="{{ v.line.monthly_wage or monthly }}">
+  {% if ask_core %}{{ core_fields(t, core_reasons, v) }}<label for="end_date">{{ t('demand.end') }}</label><input id="end_date" name="end_date" type="date" min="{{ today }}" value="{{ v.end_date or '' }}">{% endif %}
+  <label for="note">{{ t('assign.why') }}</label><textarea id="note" name="note" rows="2" maxlength="2000">{{ v.note }}</textarea>
+  <button class="primary" name="action" value="replace">{{ t('assign.ask') }}</button></form></details>{% endif %}
+{% if staff and not over %}
+<details class="box"><summary>{{ t('wage.raise') }}</summary><form class="stack" method="post">{{ field(csrf) }}<label for="new_wage">{{ t('wage.new') }}</label><input id="new_wage" name="monthly_wage" inputmode="decimal" required maxlength="12"><label for="wage_day">{{ t('wage.from') }}</label><input id="wage_day" name="day" type="date" required><button name="action" value="wage">{{ t('users.save') }}</button></form></details>
+<details class="box"><summary>{{ t('assign.end') }}</summary><form class="stack" method="post">{{ field(csrf) }}<label for="end_day">{{ t('demand.last') }}</label><input id="end_day" name="day" type="date" required value="{{ today }}"><label for="end_reason">{{ t('assign.reason') }}</label><select id="end_reason" name="reason" required><option value="">{{ t('users.none') }}</option>{% for r in reasons %}<option value="{{ r }}">{{ t('end.' ~ r) }}</option>{% endfor %}</select><p class="hint">{{ t('assign.end_help') }}</p><button class="danger" name="action" value="end">{{ t('assign.end') }}</button></form></details>{% endif %}
+</div>
+{% endblock %}

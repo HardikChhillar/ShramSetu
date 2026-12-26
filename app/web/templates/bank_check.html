@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field, problem %}
+{% block title %}{{ t('home.bank') }} · {{ t('app.name') }}{% endblock %}
+{% block main %}
+<div class="narrow stack"><h1>{{ t('home.bank') }}</h1><p>{{ t('bank.check_help') }}</p>{{ problem(t, error) }}
+{% if not items %}<p class="empty">{{ t('bank.none') }}</p>{% else %}<form class="stack" method="post" action="/payroll/bank">{{ field(csrf) }}<button type="button" id="tick-all">{{ t('pay.tick_all') }}</button><ul class="list">{% for b in items %}{% set w = people[b.worker_id] %}<li><label class="pick"><input type="checkbox" name="accounts" value="{{ b.id }}"><span><b>{{ w.full_name }}</b> · {{ w.code }}<br>{{ b.holder_name }}<br><span class="number">{{ b.account_number }}</span> · {{ b.ifsc }}<br>{{ t('bank.added_by') }} {{ staff[b.added_by] }}{% if b.id in shared %}<br><span class="chip" data-status="ABSENT">{{ t('bank.shared') }}</span>{% endif %}</span></label></li>{% endfor %}</ul><button class="primary" name="action" value="correct">{{ t('bank.correct') }}</button><button class="danger" name="action" value="refuse">{{ t('bank.refuse') }}</button></form>{% endif %}
+<p class="pages">{% if page > 1 %}<a class="back" href="?page={{ page - 1 }}">← {{ t('page.previous') }}</a>{% endif %}{% if more %}<a class="back" href="?page={{ page + 1 }}">{{ t('page.next') }} →</a>{% endif %}</p></div>
+{% endblock %}
