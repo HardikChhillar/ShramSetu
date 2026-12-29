@@ -2,6 +2,10 @@
 
 Workforce, grievance and housing platform. Plan and status: [task.md](task.md).
 
+Attendance, complaints and worker housing are usually tracked in disconnected lists, where nobody can enforce who sees what. ShramSetu keeps them in one system with role-based access.
+
+![Admin home with sample data](docs/screenshots/admin-home.png)
+
 ## Run
 
 ```sh
@@ -11,6 +15,13 @@ docker compose up -d --build
 ```
 
 Open <http://localhost:8000>. Stop with `docker compose down`, then `colima stop`.
+
+## Tests and limitations
+
+`uv run pytest` (needs `docker compose up -d db redis`): 356 passed, 1 skipped on 29 December 2026. It takes about 12 minutes.
+
+- Not deployed. All sample people, companies and numbers are invented.
+- SMS is faked; production needs a real SMS provider.
 
 ## Sample data
 
